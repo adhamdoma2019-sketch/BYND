@@ -20,7 +20,7 @@ import OptionSummary from '../../components/storefront/OptionSummary';
 import OrderWalls from '../../components/admin/OrderWalls';
 import { useAudit } from '../../hooks/useAudit';
 import { diffFields } from '../../utils/audit';
-import { canSeeCosts, canCancelOrders, canManageCouriers } from '../../utils/roles';
+import { canSeeCosts, canCancelOrders, canManageCouriers, canAddSales } from '../../utils/roles';
 import { listCouriers, setOrderCourier } from '../../firebase/couriers.service';
 import { feeForZone, courierSnapshot } from '../../utils/couriers';
 import {
@@ -31,6 +31,9 @@ import {
   updateOrderCustomer,
 } from '../../firebase/orders.service';
 import { orderCost } from '../../utils/profit';
+import ManualSaleForm from '../../components/admin/ManualSaleForm';
+import { listProducts } from '../../firebase/products.service';
+import { isOutsideSale, usedSources } from '../../utils/manualSale';
 
 
 function orderDateStr(order) {
@@ -51,6 +54,13 @@ export default function Orders() {
   const [expandedId, setExpandedId] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
   const [actionError, setActionError] = useState('');
+
+  // Sales made outside the website (WhatsApp, Instagram, in person ...): owners and managers write them down here.
+  const canSale = canAddSales(role);
+  const [showSale, setShowSale] = useState(false);
+  const [saleProducts, setSaleProducts] = useState([]);
+  const [saleNotice, setSaleNotice] = useState('');
+  const [sourceFilter, setSourceFilter] = useState('all'); // all | website | outside
 
   // Couriers: only owners and managers choose them and see their fees.
   const canCourier = canManageCouriers(role);
@@ -93,9 +103,23 @@ export default function Orders() {
     listCouriers(tenant.id).then(setCouriers).catch(() => {});
   }, [tenant, canCourier]);
 
+  async function openSale() {
+    setSaleNotice('');
+    setShowSale(true);
+    if (saleProducts.length === 0 && tenant) {
+      try {
+        setSaleProducts(await listProducts(tenant.id));
+      } catch {
+        setActionError(t('common.loadError'));
+      }
+    }
+  }
+
   const filteredOrders = useMemo(() => {
     return orders.filter((order) => {
       if (statusFilter !== 'all' && order.status !== statusFilter) return false;
+      if (sourceFilter === 'website' && isOutsideSale(order)) return false;
+      if (sourceFilter === 'outside' && !isOutsideSale(order)) return false;
       if (courierFilter === 'none' && order.courier) return false;
       if (courierFilter !== 'all' && courierFilter !== 'none' && order.courier?.id !== courierFilter)
         return false;
@@ -113,7 +137,7 @@ export default function Orders() {
 
       return true;
     });
-  }, [orders, statusFilter, courierFilter, search, dateFrom, dateTo]);
+  }, [orders, statusFilter, sourceFilter, courierFilter, search, dateFrom, dateTo]);
 
   async function handleAdvance(order) {
     const next = nextStatus(order.status);
@@ -307,9 +331,37 @@ export default function Orders() {
   return (
     <div className="min-h-screen px-6 py-10">
       <AdminTopBar />
-      <h1 className="mb-6 font-display text-2xl font-semibold">
-        {t('admin.orders')}
-      </h1>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-2xl font-semibold">{t('admin.orders')}</h1>
+        {canSale && !showSale && (
+          <button
+            onClick={openSale}
+            className="rounded bg-ink px-4 py-2 text-sm text-paper hover:opacity-90"
+          >
+            {t('manualSale.add')}
+          </button>
+        )}
+      </div>
+
+      {saleNotice && (
+        <p role="status" className="mb-4 rounded border border-sage/30 bg-sage/10 px-4 py-2 text-sm text-sage-dark">
+          {saleNotice}
+        </p>
+      )}
+
+      {canSale && showSale && (
+        <ManualSaleForm
+          products={saleProducts}
+          knownSources={usedSources(orders)}
+          language={language}
+          onCancel={() => setShowSale(false)}
+          onSaved={async (result) => {
+            setShowSale(false);
+            setSaleNotice(t('manualSale.saved', { label: result.orderNumberLabel }));
+            await refresh();
+          }}
+        />
+      )}
 
       <div className="mb-6 flex flex-wrap gap-3">
         <select
@@ -324,6 +376,19 @@ export default function Orders() {
             </option>
           ))}
         </select>
+
+        {orders.some(isOutsideSale) && (
+          <select
+            value={sourceFilter}
+            onChange={(e) => setSourceFilter(e.target.value)}
+            aria-label={t('manualSale.filterLabel')}
+            className="rounded border border-ink/15 bg-white px-3 py-2 text-sm text-ink outline-none focus-visible:border-brass"
+          >
+            <option value="all">{t('manualSale.filterAll')}</option>
+            <option value="website">{t('manualSale.filterWebsite')}</option>
+            <option value="outside">{t('manualSale.filterOutside')}</option>
+          </select>
+        )}
 
         {canCourier && couriers.length > 0 && (
           <select
@@ -377,10 +442,11 @@ export default function Orders() {
           </button>
         )}
 
-        {(statusFilter !== 'all' || search || dateFrom || dateTo) && (
+        {(statusFilter !== 'all' || sourceFilter !== 'all' || search || dateFrom || dateTo) && (
           <button
             onClick={() => {
               setStatusFilter('all');
+              setSourceFilter('all');
               setSearch('');
               setDateFrom('');
               setDateTo('');
@@ -432,6 +498,12 @@ export default function Orders() {
                     {order.courier?.name && (
                       <span className="ms-3 text-xs text-ink-faint">🚚 {order.courier.name}</span>
                     )}
+                    {order.manual && (
+                      <span className="ms-3 rounded border border-brass/40 px-2 py-0.5 text-xs text-brass-dark">
+                        {t('manualSale.badge')}
+                        {order.source ? ` · ${order.source}` : ''}
+                      </span>
+                    )}
                     {order.orderType === 'preorder' && (
                       <span className="ms-3 rounded bg-ink px-2 py-0.5 text-xs text-paper">
                         {t('orders.preorder')}
@@ -455,6 +527,16 @@ export default function Orders() {
 
                 {isOpen && (
                   <div className="border-t border-ink/10 px-4 py-4">
+                    {order.manual && (
+                      <p className="mb-3 text-xs text-ink-soft">
+                        {t('manualSale.detailLine', {
+                          source: order.source || '-',
+                          method: t(`manualSale.pay_${order.paymentMethod}`, { defaultValue: order.paymentMethod || '-' }),
+                          by: order.recordedBy?.name || '-',
+                          date: order.soldAt || '',
+                        })}
+                      </p>
+                    )}
                     <div className="grid gap-4 sm:grid-cols-2">
                       <div>
                         <div className="mb-1 flex items-center justify-between">

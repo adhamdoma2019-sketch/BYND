@@ -26,3 +26,5 @@ export const canSeeCosts = (role) => role === 'owner' || role === 'manager';
 export const canCancelOrders = (role) => role === 'owner' || role === 'manager';
 // Choosing a courier for an order, seeing courier fees and what couriers owe.
 export const canManageCouriers = (role) => role === 'owner' || role === 'manager';
+// Recording a sale made outside the website (the server checks the same rule).
+export const canAddSales = (role) => role === 'owner' || role === 'manager';

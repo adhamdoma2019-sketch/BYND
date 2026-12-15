@@ -861,7 +861,8 @@
     "noOrders": "No orders yet.",
     "backupNever": "You haven't downloaded a backup yet. Please download one now, then every week.",
     "backupDue": "It's been {{days}} days since your last backup.",
-    "backupGo": "Download a backup"
+    "backupGo": "Download a backup",
+    "salesSplit": "Of these sales: {{web}} from the website and {{outside}} made outside the website."
   },
   "exports": {
     "button": "Export to Excel",
@@ -896,7 +897,9 @@
     "courierCash": "Cash the courier collects",
     "courierFee": "Courier fee",
     "cashCollected": "Cash collected",
-    "wall": "Wall design"
+    "wall": "Wall design",
+    "source": "Source",
+    "website": "Website"
   },
   "stock": {
     "title": "Stock history",
@@ -1210,5 +1213,72 @@
     "step2": "We prepare your order.",
     "step2Made": "We make your order for you and tell you when it will be ready.",
     "step3": "We deliver it to your door and you pay cash on delivery."
+  },
+  "manualSale": {
+    "add": "+ Add sale",
+    "title": "Record a sale made outside the website",
+    "intro": "Use this for a sale you made on WhatsApp, Instagram, in person or at an event, so all your sales are in one place. It is saved as a delivered order and counts in the dashboard, the profit report and the exports.",
+    "date": "Date of the sale",
+    "source": "Where did the sale come from?",
+    "sourceHint": "Pick one or type your own, for example WhatsApp, Instagram or Event.",
+    "payment": "How was it paid?",
+    "pay_cash": "Cash",
+    "pay_transfer": "Bank or wallet transfer",
+    "pay_other": "Other",
+    "items": "Items sold",
+    "product": "Product",
+    "chooseProduct": "Choose a product",
+    "chooseOption": "Choose...",
+    "itemName": "Item name",
+    "quantity": "Quantity",
+    "price": "Price of one piece (EGP)",
+    "cost": "Your cost of one piece (optional)",
+    "remove": "Remove",
+    "addProduct": "+ Add a product",
+    "addFree": "+ Add an item that is not in the shop",
+    "inStock": "In stock: {{n}}",
+    "soldOut": "Sold out. Add stock first.",
+    "madeToOrder": "Made to order: no stock is used.",
+    "pickToSeeStock": "Choose the option to see the stock.",
+    "customerName": "Customer name (optional)",
+    "customerPhone": "Customer phone (optional)",
+    "notes": "Notes (optional)",
+    "notesHint": "For example the custom title or distance the customer asked for.",
+    "discount": "Discount (EGP)",
+    "delivery": "Delivery charged (EGP)",
+    "total": "Total",
+    "save": "Save sale",
+    "saving": "Saving...",
+    "cancel": "Cancel",
+    "saved": "Sale {{label}} saved.",
+    "badge": "Outside the website",
+    "detailLine": "Sale made outside the website. Source: {{source}}. Payment: {{method}}. Recorded by: {{by}}. Date: {{date}}.",
+    "filterLabel": "Where the sale came from",
+    "filterAll": "All sales",
+    "filterWebsite": "Website orders",
+    "filterOutside": "Sales made outside the website",
+    "sources": {
+      "whatsapp": "WhatsApp",
+      "instagram": "Instagram",
+      "facebook": "Facebook",
+      "inPerson": "In person",
+      "event": "Event or exhibition",
+      "phone": "Phone call",
+      "other": "Other"
+    },
+    "err": {
+      "SERVER": "The sale could not be saved. Check your internet and try again.",
+      "NETWORK": "There is no internet connection. The sale was not saved.",
+      "AUTH": "Please log in again, then try again.",
+      "FORBIDDEN": "Only owners and managers can record sales.",
+      "EMPTY_SALE": "Add at least one item.",
+      "NO_PRODUCT": "Choose a product for every line, or remove the empty line.",
+      "BAD_ITEM": "Please check the items: every item needs a name (for items outside the shop) and a whole quantity of 1 or more.",
+      "BAD_AMOUNT": "Please check the prices and the discount: they must be numbers, and the discount cannot be more than the sale.",
+      "BAD_DATE": "Please check the date. It cannot be in the future.",
+      "BAD_OPTION": "Please choose the colour or option of every product that counts its stock.",
+      "OUT_OF_STOCK": "Not enough stock of \"{{name}}\" ({{n}} left). Add stock first (Products > Add stock), then record the sale.",
+      "UNAVAILABLE": "One of the products was not found. Refresh the page and try again."
+    }
   }
 }

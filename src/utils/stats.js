@@ -3,6 +3,7 @@
 import { calcProfit, inPeriod, monthKey } from './profit.js';
 import { tracksStock } from './storefront.js';
 import { LOW_STOCK_THRESHOLD } from './constants.js';
+import { revenueBySource } from './manualSale.js';
 
 const createdAt = (o) => (o.createdAt?.seconds ? o.createdAt.seconds * 1000 : 0);
 
@@ -54,7 +55,9 @@ export function calcDashboard({
   };
 
   const recent = [...orders].sort((a, b) => createdAt(b) - createdAt(a)).slice(0, 8);
-  return { counts, sales, ordersInPeriod, inventory, recent };
+  // The same sales split into the website and sales made outside it (shown only when there are some).
+  const split = revenueBySource(orders, period, now);
+  return { counts, sales, ordersInPeriod, inventory, recent, split };
 }
 
 // Days since the last backup was downloaded (null = never).

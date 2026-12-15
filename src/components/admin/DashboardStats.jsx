@@ -138,6 +138,11 @@ export default function DashboardStats() {
             <Tile label={t('pnl.netProfit')} value={money(sales.netProfit)} tone={sales.netProfit >= 0 ? 'good' : 'bad'} />
             <Tile label={t('pnl.openOrders')} value={money(sales.expectedRevenue)} />
           </div>
+          {stats.split?.hasOutside && (
+            <p className="mt-3 text-xs text-ink-soft">
+              {t('stats.salesSplit', { web: money(stats.split.website), outside: money(stats.split.outside) })}
+            </p>
+          )}
           {sales.ordersMissingCost > 0 && (
             <p className="mt-3 text-xs text-brass-dark">
               {t('pnl.missingCost', { n: sales.ordersMissingCost })}

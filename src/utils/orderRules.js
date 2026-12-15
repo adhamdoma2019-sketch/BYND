@@ -25,7 +25,7 @@ export const canCancelStatus = (status) =>
 export function stockToRestore(order) {
   const totals = new Map();
   for (const item of order.items || []) {
-    if (item.isPreorder) continue;
+    if (item.isPreorder || !item.productId) continue; // made to order, or a free item of a sale made outside the website
     totals.set(item.productId, (totals.get(item.productId) || 0) + (Number(item.quantity) || 0));
   }
   return [...totals].map(([productId, quantity]) => ({ productId, quantity }));
@@ -38,7 +38,7 @@ export function stockToRestore(order) {
 export function stockToRestoreDetailed(order) {
   const map = new Map();
   for (const item of order.items || []) {
-    if (item.isPreorder) continue;
+    if (item.isPreorder || !item.productId) continue;
     const q = Number(item.quantity) || 0;
     const entry = map.get(item.productId) || { productId: item.productId, quantity: 0, plainQuantity: 0, keys: {} };
     entry.quantity += q;

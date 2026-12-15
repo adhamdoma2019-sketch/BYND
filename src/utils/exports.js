@@ -49,6 +49,7 @@ export function ordersToCsv(orders, { language, t, includeCourierFee = false }) 
       { header: t('exports.date'), value: (o) => when(o.createdAt) },
       { header: t('exports.status'), value: (o) => t(`admin.status.${o.status}`, { defaultValue: o.status }) },
       { header: t('exports.type'), value: (o) => (o.orderType === 'preorder' ? t('orders.preorder') : '') },
+      { header: t('exports.source'), value: (o) => (o.manual === true ? o.source || t('manualSale.badge') : t('exports.website')) },
       { header: t('exports.customer'), value: (o) => o.customer?.name },
       { header: t('exports.phone'), value: (o) => o.customer?.phone },
       { header: t('exports.city'), value: (o) => o.customer?.city || '' },
