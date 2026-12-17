@@ -133,7 +133,12 @@ export default function StorefrontHome() {
       <main className="mx-auto max-w-6xl px-5 pb-0 pt-14 sm:px-8 sm:pt-20">
         <h2
           id="products"
-          className="font-display mb-8 scroll-mt-20 text-3xl font-bold tracking-tight sm:text-4xl"
+          // Update 64: "Collection" (one capital letter) with a little letter spacing, so it reads
+          // as a section heading. Arabic letters join, so no extra spacing there.
+          className={
+            'font-display mb-8 scroll-mt-20 text-3xl font-bold sm:text-4xl ' +
+            (language === 'ar' ? '' : 'tracking-[0.08em]')
+          }
         >
           {t('storefront.collection')}
         </h2>

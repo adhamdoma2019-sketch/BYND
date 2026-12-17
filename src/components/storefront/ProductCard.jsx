@@ -57,19 +57,21 @@ export default function ProductCard({ product, onAddToCart }) {
           ? t('storefront.priceFrom', { price: formatPrice(shown.amount, language) })
           : formatPrice(shown.amount, language)}
       </p>
-      {note && (
-        <p className="mt-0.5 px-1 text-sm font-medium text-brass-dark">
-          {note.kind === 'package'
+      {/* Update 64: the offer line keeps its height even on products without an offer, so the
+          buttons of all cards sit on one level. */}
+      <p className="mt-0.5 min-h-[1.25rem] px-1 text-sm font-medium text-brass-dark" data-card-offer>
+        {note
+          ? note.kind === 'package'
             ? t('storefront.cardPackage', { n: note.qty, price: formatPrice(note.price, language) })
-            : t('storefront.cardTier', { n: note.qty, price: formatPrice(note.price, language) })}
-        </p>
-      )}
+            : t('storefront.cardTier', { n: note.qty, price: formatPrice(note.price, language) })
+          : null}
+      </p>
 
       <button
         // Products with options (color, extension...) are configured on their own page.
         onClick={() => (hasOptions(product) ? navigate(productUrl) : onAddToCart(product))}
         disabled={!buyable}
-        className="mt-3 rounded bg-ink py-2.5 text-sm font-semibold uppercase tracking-wider text-paper transition hover:bg-brass hover:text-on-brass disabled:cursor-not-allowed disabled:bg-paper-dim disabled:text-ink-faint"
+        className="mt-auto rounded bg-ink py-2.5 text-sm font-semibold uppercase tracking-wider text-paper transition hover:bg-brass hover:text-on-brass disabled:cursor-not-allowed disabled:bg-paper-dim disabled:text-ink-faint"
       >
         {status === 'comingSoon'
           ? t('storefront.comingSoon')

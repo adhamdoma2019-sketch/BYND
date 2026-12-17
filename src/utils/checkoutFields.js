@@ -5,6 +5,14 @@
 // IMPORTANT: DEFAULT_FIELD_SETTINGS must match api/_lib/fields.js
 // (a test checks that they are identical).
 
+// Update 65: the delivery area is a governorate list now, so the typed "City /
+// Governorate" box is off by default (the customer no longer types a governorate).
+// It is still there: the shop switches it back on in Admin > Settings whenever it wants.
+// FIELDS_VERSION: a shop that saves its checkout form from now on keeps exactly the
+// switches it sees. Shops saved before update 65 get the new default once (see
+// resolveFieldSettings), so the box disappears without anyone having to hunt for it.
+export const FIELDS_VERSION = 2;
+
 // Order = order shown on the checkout form.
 export const CHECKOUT_FIELDS = [
   { key: 'name', type: 'text', autoComplete: 'name', locked: true },
@@ -26,7 +34,7 @@ export const DEFAULT_FIELD_SETTINGS = {
   phone: { show: true, required: true },
   email: { show: false, required: false },
   country: { show: false, required: false },
-  city: { show: true, required: true },
+  city: { show: false, required: false },
   area: { show: true, required: false },
   street: { show: true, required: true },
   building: { show: true, required: false },
@@ -38,11 +46,14 @@ export const DEFAULT_FIELD_SETTINGS = {
 
 // Combines what the shop saved with the defaults.
 // Name and phone are always shown and required.
-export function resolveFieldSettings(saved) {
+// `version` = what the shop saved under checkout.fieldsVersion. A shop that has not
+// saved since update 65 (older than FIELDS_VERSION) gets the new "city off" default.
+export function resolveFieldSettings(saved, version) {
   const result = {};
+  const stale = !(Number(version) >= FIELDS_VERSION);
   for (const { key, locked } of CHECKOUT_FIELDS) {
     const base = DEFAULT_FIELD_SETTINGS[key];
-    const mine = saved?.[key] || {};
+    const mine = (stale && key === 'city' ? {} : saved?.[key]) || {};
     const show = typeof mine.show === 'boolean' ? mine.show : base.show;
     const required = typeof mine.required === 'boolean' ? mine.required : base.required;
     result[key] = locked ? { show: true, required: true } : { show, required: show && required };

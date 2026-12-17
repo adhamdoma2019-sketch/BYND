@@ -5,6 +5,7 @@
 
 import { OrderError } from './errors.js';
 import { computeTotals, round2 } from './pricing.js';
+import { resolveDelivery } from './governorates.js';
 import { resolveSelections, stripHidden } from './options.js';
 import {
   checkTotalQty,
@@ -16,7 +17,7 @@ import {
   tierGroupOption,
 } from './quantityPrices.js';
 
-export async function getQuote(db, { tenantId, items, zoneId, promoCode }) {
+export async function getQuote(db, { tenantId, items, zoneId, governorate = '', promoCode }) {
   const tenantRef = db.collection('tenants').doc(tenantId);
   const productIds = [...new Set(items.map((i) => i.productId))];
   const productRefs = productIds.map((id) => db.collection('products').doc(id));
@@ -110,10 +111,13 @@ export async function getQuote(db, { tenantId, items, zoneId, promoCode }) {
     };
   });
 
+  // Update 65: the governorate decides the delivery area and its price (same as a real order).
+  const delivery = resolveDelivery(tenant, { governorate, zoneId });
+
   const totals = computeTotals({
     tenant,
     lines,
-    zoneId,
+    zoneId: delivery.zoneId,
     promo: promoSnap && promoSnap.exists ? promoSnap.data() : null,
     promoCode,
     strict: false,
@@ -129,5 +133,6 @@ export async function getQuote(db, { tenantId, items, zoneId, promoCode }) {
       : null,
     promoError: totals.promoError,
     zoneProblem: totals.zoneProblem,
+    governorate: delivery.governorate ? { key: delivery.governorate.key, en: delivery.governorate.en, ar: delivery.governorate.ar } : null,
   };
 }

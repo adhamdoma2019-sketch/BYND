@@ -23,6 +23,9 @@ import {
   MAX_CUSTOM_FIELDS,
 } from '../../utils/checkoutFields';
 import { shopPath } from '../../utils/shopPaths';
+import { deliveryChoices } from '../../utils/governorates';
+import { saveLastOrder } from '../../utils/lastOrder';
+import { contactLinks } from '../../utils/contact';
 import { useShopSlug } from '../../hooks/useShopSlug';
 
 const inputClass =
@@ -53,10 +56,16 @@ export default function Checkout() {
   const errorText = useErrorText();
 
   // What the shop wants to ask for (set in Admin > Settings).
-  const fieldSettings = resolveFieldSettings(tenant.checkout?.fields);
+  const fieldSettings = resolveFieldSettings(tenant.checkout?.fields, tenant.checkout?.fieldsVersion);
   const visibleFields = CHECKOUT_FIELDS.filter((f) => fieldSettings[f.key].show);
 
   const zones = (tenant.shipping?.zones || []).filter((z) => z.active !== false);
+  // Update 65: the customer picks a governorate, and the delivery area (with its price)
+  // follows from it. Areas the shop has not mapped to governorates are offered by name,
+  // exactly as before. Nobody can pick a price on its own any more.
+  const choices = deliveryChoices(zones);
+  const areaCount = choices.governorates.length + choices.otherZones.length;
+  const hasAreas = areaCount > 0;
 
   // Extra questions the shop added itself (Admin > Settings).
   const customFields = (tenant.checkout?.customFields || [])
@@ -67,7 +76,13 @@ export default function Checkout() {
     Object.fromEntries(CHECKOUT_FIELDS.map((f) => [f.key, '']))
   );
   const [custom, setCustom] = useState({});
-  const [zoneId, setZoneId] = useState(() => (zones.length === 1 ? zones[0].id : ''));
+  const [zoneId, setZoneId] = useState(() =>
+    areaCount === 1 ? choices.governorates[0]?.zoneId || choices.otherZones[0]?.id || '' : ''
+  );
+  // the governorate the customer chose ('' when the shop's areas are not mapped to any)
+  const [governorate, setGovernorate] = useState(() =>
+    areaCount === 1 ? choices.governorates[0]?.key || '' : ''
+  );
   const [promoInput, setPromoInput] = useState('');
   const [promoOpen, setPromoOpen] = useState(false); // the promo box stays folded behind a link until tapped
   const [appliedCode, setAppliedCode] = useState('');
@@ -84,6 +99,19 @@ export default function Checkout() {
 
   // Friendly checks while typing (the server checks everything again).
   const countryCode = tenant.defaultCountryCode || '20';
+  // Update 66: on a phone the round WhatsApp button is hidden on this page (it sat on the
+  // Place order button), so the form offers a plain text link instead. It is the same link the
+  // round button opens: same number, same country code, same hello message (src/utils/contact).
+  // It follows the same switch as the round button (Admin > Settings > Contact), so a shop that
+  // turned the button off gets no link either.
+  const shopName = tenant.name?.[language] || tenant.name?.en || '';
+  const whatsappLink = tenant.contact?.floatingWhatsapp
+    ? contactLinks(tenant.contact, {
+        countryCode,
+        message: t('contact.whatsappHello', { shop: shopName }),
+      }).whatsapp
+    : '';
+  const showWhatsappLink = Boolean(whatsappLink);
   const phoneBad = form.phone.trim() !== '' && !checkPhone(form.phone, countryCode).ok;
   const emailCheck = checkEmail(form.email);
   const emailBad = form.email.trim() !== '' && !emailCheck.ok;
@@ -98,7 +126,7 @@ export default function Checkout() {
     setQuoteBusy(true);
     const timer = setTimeout(async () => {
       try {
-        const q = await getQuote({ tenantId: tenant.id, items, zoneId, promoCode: appliedCode });
+        const q = await getQuote({ tenantId: tenant.id, items, zoneId, governorate, promoCode: appliedCode });
         if (id === requestId.current) {
           setQuote(q);
           setQuoteFailed(false);
@@ -113,7 +141,7 @@ export default function Checkout() {
       }
     }, 250);
     return () => clearTimeout(timer);
-  }, [tenant.id, items, zoneId, appliedCode]);
+  }, [tenant.id, items, zoneId, governorate, appliedCode]);
 
   // A code is letters, numbers, - and _ only (the same rule as the server).
   const promoShapeBad = promoInput.trim() !== '' && !/^[A-Za-z0-9_-]+$/.test(promoInput.trim());
@@ -184,7 +212,7 @@ export default function Checkout() {
         return;
       }
     }
-    if (zones.length > 0 && !zoneId) {
+    if (hasAreas && !zoneId) {
       setError(t('errors.ZONE_REQUIRED'));
       return;
     }
@@ -212,11 +240,21 @@ export default function Checkout() {
         website,
         items,
         zoneId,
+        governorate,
         promoCode: promoToSend,
-        orderToken: tokenKeeper.current.get({ shop: tenant.id, form, custom, items, zoneId, promo: promoToSend }),
+        orderToken: tokenKeeper.current.get({ shop: tenant.id, form, custom, items, zoneId, governorate, promo: promoToSend }),
       });
       tokenKeeper.current.reset();
       clearCart();
+      // Update 64: remember it, so refreshing the thank-you page keeps the order number and receipt.
+      saveLastOrder(tenant.id, {
+        orderId: result.orderId,
+        orderNumberLabel: result.orderNumberLabel,
+        orderType: result.orderType,
+        totalAmount: result.totalAmount,
+        receipt: result.receipt || null,
+        walls: pictures,
+      });
       navigate(shopPath(slug, `/thank-you`), {
         state: {
           orderId: result.orderId,
@@ -302,7 +340,7 @@ export default function Checkout() {
           <span>{t('checkout.total')}</span>
           <span className={waitingForFee ? 'opacity-60' : undefined}>{money(shown.total)}</span>
         </div>
-        {zones.length > 0 && !chosenZone && (
+        {hasAreas && !chosenZone && (
           <p className="mt-1 text-xs text-ink-faint" data-fee-hint>
             {t('checkout.chooseAreaForFee')}
           </p>
@@ -454,24 +492,55 @@ export default function Checkout() {
           );
         })}
 
-        {/* ----- delivery area: a drop-down list (only if the shop set up zones) ----- */}
-        {zones.length > 0 && (
+        {/* ----- where it goes: the governorate decides the delivery area and its price ----- */}
+        {hasAreas && (
           <div>
             <label className="block text-sm text-ink-soft" htmlFor="zone">
-              {t('checkout.deliveryArea')} <span className="text-rust">*</span>
+              {t(choices.governorates.length > 0 ? 'checkout.governorate' : 'checkout.deliveryArea')}{' '}
+              <span className="text-rust">*</span>
             </label>
             <select
               id="zone"
-              value={zoneId}
-              onChange={(e) => setZoneId(e.target.value)}
+              value={governorate ? `g:${governorate}` : zoneId ? `z:${zoneId}` : ''}
+              onChange={(e) => {
+                const [kind, value] = String(e.target.value).split(':');
+                if (kind === 'g') {
+                  const found = choices.governorates.find((g) => g.key === value);
+                  setGovernorate(found ? found.key : '');
+                  setZoneId(found ? found.zoneId : '');
+                } else {
+                  setGovernorate('');
+                  setZoneId(value || '');
+                }
+              }}
               className={inputClass}
+              data-delivery-select
             >
-              <option value="">{t('checkout.chooseArea')}</option>
-              {zones.map((z) => (
-                <option key={z.id} value={z.id}>
-                  {z.name?.[language] || z.name?.en} — {money(z.price)}
+              <option value="">
+                {t(choices.governorates.length > 0 ? 'checkout.chooseGovernorate' : 'checkout.chooseArea')}
+              </option>
+              {choices.governorates.map((g) => (
+                <option key={g.key} value={`g:${g.key}`}>
+                  {t(`governorates.${g.key}`, { defaultValue: g.name[language] || g.name.en })} —{' '}
+                  {money(g.price)}
                 </option>
               ))}
+              {choices.otherZones.length > 0 &&
+                (choices.governorates.length > 0 ? (
+                  <optgroup label={t('checkout.otherAreas')}>
+                    {choices.otherZones.map((z) => (
+                      <option key={z.id} value={`z:${z.id}`}>
+                        {z.name?.[language] || z.name?.en} — {money(z.price)}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : (
+                  choices.otherZones.map((z) => (
+                    <option key={z.id} value={`z:${z.id}`}>
+                      {z.name?.[language] || z.name?.en} — {money(z.price)}
+                    </option>
+                  ))
+                ))}
             </select>
             {chosenZone && Number(chosenZone.freeAbove) > 0 && (
               <p className="mt-1 text-xs text-ink-faint">
@@ -562,7 +631,7 @@ export default function Checkout() {
               <span>− {money(shown.discount)}</span>
             </div>
           )}
-          {zones.length > 0 && (
+          {hasAreas && (
             <div className="flex justify-between">
               <span className="text-ink-soft">{t('checkout.shipping')}</span>
               <span>
@@ -613,6 +682,23 @@ export default function Checkout() {
         >
           {submitting ? t('checkout.placingOrder') : t('checkout.placeOrder')}
         </button>
+
+        {/* Update 66: a way to ask a question on a phone, where the round WhatsApp button is
+            hidden on this page. It sits in the page flow, so it never covers the Place order
+            button or a sticky bar, and it is not shown on bigger screens (the round button is). */}
+        {showWhatsappLink && (
+          <p className="text-center text-sm md:hidden">
+            <a
+              href={whatsappLink}
+              target="_blank"
+              rel="noreferrer"
+              className="text-ink-soft underline"
+              data-checkout-whatsapp
+            >
+              {t('contact.whatsappLabel')}
+            </a>
+          </p>
+        )}
       </form>
     </div>
     </div>

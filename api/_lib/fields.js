@@ -4,6 +4,11 @@
 // IMPORTANT: DEFAULT_FIELD_SETTINGS must match src/utils/checkoutFields.js
 // (a test checks that they are identical).
 
+// Update 65: the typed "City / Governorate" box is off by default (the customer picks a
+// governorate instead), and a shop that has not saved its form since then gets that default
+// once. The box stays in the code: the shop can switch it back on whenever it wants.
+export const FIELDS_VERSION = 2;
+
 import { OrderError } from './errors.js';
 import { checkPhone, checkEmail, checkField } from './contactChecks.js';
 
@@ -28,7 +33,7 @@ export const DEFAULT_FIELD_SETTINGS = {
   phone: { show: true, required: true },
   email: { show: false, required: false },
   country: { show: false, required: false },
-  city: { show: true, required: true },
+  city: { show: false, required: false },
   area: { show: true, required: false },
   street: { show: true, required: true },
   building: { show: true, required: false },
@@ -41,11 +46,12 @@ export const DEFAULT_FIELD_SETTINGS = {
 // Name and phone can never be switched off: we can't deliver without them.
 const LOCKED = ['name', 'phone'];
 
-export function resolveFieldSettings(saved) {
+export function resolveFieldSettings(saved, version) {
   const result = {};
+  const stale = !(Number(version) >= FIELDS_VERSION);
   for (const key of FIELD_KEYS) {
     const base = DEFAULT_FIELD_SETTINGS[key];
-    const mine = saved?.[key] || {};
+    const mine = (stale && key === 'city' ? {} : saved?.[key]) || {};
     const show = typeof mine.show === 'boolean' ? mine.show : base.show;
     const required = typeof mine.required === 'boolean' ? mine.required : base.required;
     result[key] = LOCKED.includes(key)
@@ -69,7 +75,7 @@ export function cleanCustomerInput(raw) {
 // Applies the SHOP'S rules to what the customer entered.
 // Hidden fields are dropped, required fields must be filled.
 export function applyCustomerRules(customer, tenant) {
-  const settings = resolveFieldSettings(tenant?.checkout?.fields);
+  const settings = resolveFieldSettings(tenant?.checkout?.fields, tenant?.checkout?.fieldsVersion);
 
   if (customer.name.length < 2 || !checkField('name', customer.name).ok) {
     throw new OrderError(400, 'BAD_NAME', 'Please enter your name.');

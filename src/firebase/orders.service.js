@@ -49,7 +49,7 @@ const cartLines = (items) =>
   }));
 
 // Place the order. Returns { orderId, orderNumber, orderNumberLabel, totalAmount, orderType }.
-export function createOrder({ tenantId, customer, custom, items, zoneId, promoCode, website, orderToken }) {
+export function createOrder({ tenantId, customer, custom, items, zoneId, governorate, promoCode, website, orderToken }) {
   // lines of a planned wall carry their wallId; the walls themselves (pieces + colours) travel next to the lines
   const { lines, walls } = wallParts(items);
   return callApi('/api/create-order', {
@@ -60,6 +60,9 @@ export function createOrder({ tenantId, customer, custom, items, zoneId, promoCo
     items: lines,
     walls,
     zoneId: zoneId || '',
+    // Update 65: the governorate the customer chose. The server works out the delivery
+    // area and its price from it, so a cheaper area cannot be sent instead.
+    governorate: governorate || '',
     promoCode: promoCode || '',
     orderToken: orderToken || '', // one-time code: pressing again after a lost answer gives back the SAME order
   });
@@ -73,11 +76,12 @@ export function trackOrder({ tenantId, orderNumber, phone }) {
 
 // Price preview for the checkout page. Returns
 // { subtotal, discount, shippingFee, total, promo, promoError, zoneProblem }.
-export function getQuote({ tenantId, items, zoneId, promoCode }) {
+export function getQuote({ tenantId, items, zoneId, governorate, promoCode }) {
   return callApi('/api/quote', {
     tenantId,
     items: cartLines(items),
     zoneId: zoneId || '',
+    governorate: governorate || '',
     promoCode: promoCode || '',
   });
 }

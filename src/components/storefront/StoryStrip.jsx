@@ -1,5 +1,16 @@
 import FadeImage from './FadeImage';
+import BrandWordmark from './BrandWordmark';
 import { optimizedImage, imageSrcSet, CARD_WIDTHS } from '../../utils/images';
+
+// The shop name inside the heading ("Why BYNDMOVE") is set in the logo's own lettering.
+// Everything else in the heading stays ordinary text, in both languages.
+const BRAND = /(BYND\s?MOVE)/i;
+export function titleParts(title) {
+  return String(title || '')
+    .split(BRAND)
+    .filter((part) => part !== '')
+    .map((part) => ({ brand: BRAND.test(part) && part.replace(/\s/g, '').toUpperCase() === 'BYNDMOVE', text: part }));
+}
 
 // Design step 7: the shop's own short brand story (a title, a few lines, up to 4 real photos).
 // It only exists when the shop wrote it in Admin > Settings > Content: nothing is invented.
@@ -10,7 +21,17 @@ export default function StoryStrip({ story }) {
   return (
     <section className="mt-20 border-t border-ink/10 pt-14 sm:mt-24" data-story>
       <div className="mx-auto max-w-2xl text-center">
-        {title && <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{title}</h2>}
+        {title && (
+          <h2 className="font-display text-3xl font-bold tracking-tight sm:text-4xl" data-story-title>
+            {titleParts(title).map((part, i) =>
+              part.brand ? (
+                <BrandWordmark key={i} className="h-[0.72em]" label={part.text.replace(/\s/g, '').toUpperCase()} />
+              ) : (
+                <span key={i}>{part.text}</span>
+              )
+            )}
+          </h2>
+        )}
         {text && <p className={'whitespace-pre-line text-ink-soft ' + (title ? 'mt-4' : '')}>{text}</p>}
       </div>
       {images.length > 0 && (

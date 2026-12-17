@@ -34,6 +34,7 @@ import { orderCost } from '../../utils/profit';
 import ManualSaleForm from '../../components/admin/ManualSaleForm';
 import { listProducts } from '../../firebase/products.service';
 import { isOutsideSale, usedSources } from '../../utils/manualSale';
+import { markOrdersSeen, newOrderIds, readOrdersSeen } from '../../utils/newOrders';
 
 
 function orderDateStr(order) {
@@ -53,6 +54,9 @@ export default function Orders() {
   const [loadFailed, setLoadFailed] = useState(false);
   const [expandedId, setExpandedId] = useState(null);
   const [updatingId, setUpdatingId] = useState(null);
+  // Update 64: orders that came in since the last time this screen was opened. They are marked
+  // while the screen is open, and the next visit starts from now.
+  const [freshIds, setFreshIds] = useState([]);
   const [actionError, setActionError] = useState('');
 
   // Sales made outside the website (WhatsApp, Instagram, in person ...): owners and managers write them down here.
@@ -86,7 +90,10 @@ export default function Orders() {
     setLoading(true);
     setLoadFailed(false);
     try {
-      setOrders(await listOrders(tenant.id));
+      const list = await listOrders(tenant.id);
+      setOrders(list);
+      setFreshIds(newOrderIds(list, readOrdersSeen(tenant.id)));
+      markOrdersSeen(tenant.id);
     } catch {
       setLoadFailed(true);
     }
@@ -458,6 +465,16 @@ export default function Orders() {
         )}
       </div>
 
+      {freshIds.length > 0 && (
+        <p
+          role="status"
+          data-new-orders={freshIds.length}
+          className="mb-4 rounded border border-brass bg-brass/15 px-4 py-2 text-sm font-medium text-brass-dark"
+        >
+          {t('orders.newOrders', { count: freshIds.length })}
+        </p>
+      )}
+
       {actionError && <p className="mb-4 text-sm text-rust">{actionError}</p>}
 
       {loading ? (
@@ -497,6 +514,11 @@ export default function Orders() {
                     </span>
                     {order.courier?.name && (
                       <span className="ms-3 text-xs text-ink-faint">🚚 {order.courier.name}</span>
+                    )}
+                    {freshIds.includes(order.id) && (
+                      <span className="ms-3 rounded bg-brass px-2 py-0.5 text-xs font-semibold text-on-brass">
+                        {t('orders.newBadge')}
+                      </span>
                     )}
                     {order.manual && (
                       <span className="ms-3 rounded border border-brass/40 px-2 py-0.5 text-xs text-brass-dark">
@@ -721,6 +743,14 @@ export default function Orders() {
                               <div className="flex justify-between text-ink-soft">
                                 <span>
                                   {t('checkout.shipping')} —{' '}
+                                  {/* Update 65: the governorate the customer chose, next to the delivery area */}
+                                  {order.shipping.governorate && (
+                                    <span data-order-governorate>
+                                      {order.shipping.governorate[language] ||
+                                        order.shipping.governorate.en}
+                                      {' · '}
+                                    </span>
+                                  )}
                                   {order.shipping.zoneName?.[language] ||
                                     order.shipping.zoneName?.en}
                                 </span>

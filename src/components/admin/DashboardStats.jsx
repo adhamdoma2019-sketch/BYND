@@ -11,6 +11,7 @@ import { can, canSeeCosts } from '../../utils/roles';
 import { formatPrice } from '../../utils/format';
 import LoadError from './LoadError';
 import { statusBadgeClass } from '../../utils/orderRules';
+import { countNewOrders, readOrdersSeen } from '../../utils/newOrders';
 
 function Tile({ label, value, tone, to }) {
   const color =
@@ -85,6 +86,9 @@ export default function DashboardStats() {
   }
   if (!stats) return <p className="mt-8 text-ink-soft">{t('common.loading')}</p>;
   const { counts, sales, inventory, recent } = stats;
+  // Update 64: how many orders came in since the owner last opened the orders screen. Telegram can
+  // fail silently, so the admin itself says it here, with no notification and no new secret.
+  const fresh = countNewOrders(data.orders, readOrdersSeen(tenant.id));
   const when = (o) =>
     o.createdAt?.seconds
       ? new Date(o.createdAt.seconds * 1000).toLocaleDateString(language === 'ar' ? 'ar-EG' : 'en-GB')
@@ -99,6 +103,19 @@ export default function DashboardStats() {
         >
           {days === null ? t('stats.backupNever') : t('stats.backupDue', { days })}{' '}
           <span className="underline">{t('stats.backupGo')}</span>
+        </Link>
+      )}
+
+      {fresh > 0 && (
+        <Link
+          to="/admin/orders"
+          data-new-orders={fresh}
+          className="flex items-center gap-3 rounded border border-brass bg-brass/15 px-4 py-3 text-sm font-medium text-brass-dark transition hover:border-brass-dark"
+        >
+          <span className="inline-flex h-6 min-w-6 items-center justify-center rounded-full bg-brass px-1.5 text-xs font-bold text-on-brass">
+            {fresh}
+          </span>
+          {t('stats.newOrders', { count: fresh })}
         </Link>
       )}
 

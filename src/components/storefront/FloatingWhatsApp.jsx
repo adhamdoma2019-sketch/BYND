@@ -12,6 +12,10 @@ export default function FloatingWhatsApp({ tenant }) {
 
   // On a product page phones show a buy bar at the bottom: lift the button above it.
   const aboveBuyBar = pathname.includes('/product/');
+  // Update 64: on a phone the round button sat on top of the page's own buttons (the product
+  // page's buy bar, the checkout button). It is hidden there on phones only, and stays on the
+  // home and contact pages and on every bigger screen. The cart drawer covers it (it is above it).
+  const crowdedOnPhone = pathname.includes('/product/') || pathname.includes('/checkout');
 
   const shopName = tenant.name?.[language] || tenant.name?.en || '';
   const { whatsapp } = contactLinks(tenant.contact, {
@@ -27,7 +31,8 @@ export default function FloatingWhatsApp({ tenant }) {
       rel="noreferrer"
       aria-label={t('contact.whatsappLabel')}
       className={
-        'fixed end-4 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-[#fff] shadow-lg transition hover:scale-105 ' +
+        'fixed end-4 z-30 h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-[#fff] shadow-lg transition hover:scale-105 ' +
+        (crowdedOnPhone ? 'hidden md:flex ' : 'flex ') +
         (aboveBuyBar ? 'bottom-24 md:bottom-4' : 'bottom-4')
       }
     >

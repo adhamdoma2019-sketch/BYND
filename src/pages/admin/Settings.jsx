@@ -45,7 +45,9 @@ import {
   MAX_CUSTOM_FIELDS,
   parseOptions,
   optionsToText,
+  FIELDS_VERSION,
 } from '../../utils/checkoutFields';
+import { GOVERNORATES, zoneGovernorates } from '../../utils/governorates';
 import { shopPath } from '../../utils/shopPaths';
 
 const MAX_SLIDES = 5;
@@ -74,6 +76,7 @@ const emptyZone = () => ({
   price: '',
   freeAbove: '',
   active: true,
+  governorates: [],
 });
 
 function zoneToForm(z) {
@@ -84,6 +87,9 @@ function zoneToForm(z) {
     price: z.price ?? '',
     freeAbove: z.freeAbove ? z.freeAbove : '',
     active: z.active !== false,
+    // Update 65: the governorates this area covers. An area saved before update 65 shows
+    // the governorates it already gets from its name / id, so nothing changes for the customer.
+    governorates: zoneGovernorates(z),
   };
 }
 
@@ -94,6 +100,7 @@ function formToZone(f) {
     price: Number(f.price),
     freeAbove: f.freeAbove === '' ? null : Number(f.freeAbove),
     active: f.active,
+    governorates: Array.isArray(f.governorates) ? f.governorates : [],
   };
 }
 
@@ -237,7 +244,7 @@ export default function Settings() {
     setSeconds(tenant.hero?.intervalSeconds || HERO_DEFAULT_SECONDS);
     setFade(tenant.hero?.fade || 'normal');
     setAutoplay(tenant.hero?.autoplay !== false);
-    setFieldSettings(resolveFieldSettings(tenant.checkout?.fields));
+    setFieldSettings(resolveFieldSettings(tenant.checkout?.fields, tenant.checkout?.fieldsVersion));
     setZones((tenant.shipping?.zones || []).map(zoneToForm));
     setCustomFields((tenant.checkout?.customFields || []).map(customToForm));
     setPromoOnQty(tenant.checkout?.promoOnQuantityPrices !== false);
@@ -354,6 +361,20 @@ export default function Settings() {
     setZones((prev) => prev.map((z, i) => (i === index ? { ...z, [field]: value } : z)));
   }
 
+  // Update 65: which governorates this delivery area covers.
+  function toggleZoneGovernorate(index, key, on) {
+    setZones((prev) =>
+      prev.map((z, i) => {
+        if (i !== index) return z;
+        const keys = Array.isArray(z.governorates) ? z.governorates : [];
+        return {
+          ...z,
+          governorates: on ? [...new Set([...keys, key])] : keys.filter((k) => k !== key),
+        };
+      })
+    );
+  }
+
   function removeSlide(index) {
     setSlides((prev) => prev.filter((_, i) => i !== index));
   }
@@ -436,6 +457,8 @@ export default function Settings() {
         pages: publicSettings.pages,
         checkout: {
           fields: fieldSettings,
+          // what the owner saved here is exactly what he sees from now on (update 65)
+          fieldsVersion: FIELDS_VERSION,
           customFields: customFields.map(formToCustom),
           // Do promo codes also apply to items that have a quantity price? (default: yes)
           promoOnQuantityPrices: promoOnQty,
@@ -479,7 +502,7 @@ export default function Settings() {
           (tenant.hero?.autoplay !== false) !== autoplay ||
           (tenant.hero?.textStyle === 'plain' ? 'plain' : 'card') !== heroTextStyle) changed.push('banner');
       if (
-        saved(resolveFieldSettings(tenant.checkout?.fields)) !== saved(fieldSettings) ||
+        saved(resolveFieldSettings(tenant.checkout?.fields, tenant.checkout?.fieldsVersion)) !== saved(fieldSettings) ||
         (tenant.checkout?.promoOnQuantityPrices !== false) !== promoOnQty
       ) changed.push('checkoutForm');
       if (saved(tenant.checkout?.customFields || []) !== saved(customFields.map(formToCustom))) changed.push('customFields');
@@ -702,10 +725,13 @@ export default function Settings() {
                     />
                   )}
 
+                  {/* Update 64: a big box, so the shop can press Enter and choose where the line
+                      ends (MOVE. ACHIEVE. on one line, REPEAT. on the next). The shop shows the
+                      lines exactly as typed. */}
                   <label className="text-sm text-ink-soft">
                     {t('settingsPage.headEn')}
-                    <input
-                      type="text"
+                    <textarea
+                      rows={2}
                       dir="ltr"
                       value={s.headlineEn}
                       onChange={(e) => updateSlide(i, 'headlineEn', e.target.value)}
@@ -714,14 +740,17 @@ export default function Settings() {
                   </label>
                   <label className="text-sm text-ink-soft">
                     {t('settingsPage.headAr')}
-                    <input
-                      type="text"
+                    <textarea
+                      rows={2}
                       dir="rtl"
                       value={s.headlineAr}
                       onChange={(e) => updateSlide(i, 'headlineAr', e.target.value)}
                       className={inputClass}
                     />
                   </label>
+                  <p className="col-span-full -mt-1 text-xs text-ink-faint">
+                    {t('settingsPage.headLinesHelp')}
+                  </p>
                   <label className="text-sm text-ink-soft">
                     {t('settingsPage.subEn')}
                     <input
@@ -1217,6 +1246,37 @@ export default function Settings() {
                     />
                     {t('settingsPage.zoneActive')}
                   </label>
+
+                  {/* Update 65: the governorates this area delivers to. The customer picks a
+                      governorate at checkout and this area's price is used. */}
+                  <div className="col-span-full rounded border border-ink/10 bg-white p-3">
+                    <p className="text-sm font-medium">
+                      {t('settingsPage.zoneGovernorates', { count: z.governorates.length })}
+                    </p>
+                    <p className="mt-1 text-xs text-ink-faint">
+                      {t('settingsPage.zoneGovernoratesHelp')}
+                    </p>
+                    {z.governorates.length === 0 && (
+                      <p className="mt-1 text-xs text-ink-soft" data-zone-no-governorates>
+                        {t('settingsPage.zoneGovernoratesNone')}
+                      </p>
+                    )}
+                    <div className="mt-2 grid max-h-56 grid-cols-2 gap-x-3 gap-y-1 overflow-y-auto sm:grid-cols-3">
+                      {GOVERNORATES.map((g) => (
+                        <label
+                          key={g.key}
+                          className="flex items-center gap-1.5 text-xs text-ink-soft"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={z.governorates.includes(g.key)}
+                            onChange={(e) => toggleZoneGovernorate(i, g.key, e.target.checked)}
+                          />
+                          {t(`governorates.${g.key}`, { defaultValue: g[language] || g.en })}
+                        </label>
+                      ))}
+                    </div>
+                  </div>
                 </div>
               </div>
             ))}

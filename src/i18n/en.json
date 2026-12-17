@@ -25,7 +25,7 @@
     "preorderCartNotice": "Your cart has a preorder item. It will ship once it's ready, and we'll contact you with the date.",
     "heroDefaultHeadline": "Every achievement deserves a place",
     "shopNow": "Shop now",
-    "collection": "The collection",
+    "collection": "Collection",
     "allProducts": "All products",
     "productCount": "{{n}} products",
     "productCountOne": "1 product",
@@ -121,6 +121,7 @@
     "preorderPlacedBody": "This is a preorder. We'll contact you to confirm the shipping date.",
     "optional": "optional",
     "deliveryArea": "Delivery area",
+    "governorate": "Governorate",
     "freeAbove": "Free shipping above {{amount}}",
     "promoLink": "Have a promo code?",
     "chooseAreaForFee": "Choose your delivery area below to see the delivery fee.",
@@ -134,6 +135,8 @@
     "total": "Total",
     "choose": "Choose...",
     "chooseArea": "Choose your delivery area",
+    "chooseGovernorate": "Choose your governorate",
+    "otherAreas": "Other areas",
     "emailDidYouMean": "Did you mean {{email}}?",
     "emailUseThis": "Use this",
     "promoShapeBad": "A promo code uses only letters, numbers, - and _.",
@@ -402,7 +405,9 @@
     "noCourier": "No courier yet",
     "wallTitle": "Planned wall",
     "wallDownload": "Download picture",
-    "advanceFailed": "The order could not be moved to the next step. The connection may have failed, or someone else changed this order. The list was refreshed: please check it and try again."
+    "advanceFailed": "The order could not be moved to the next step. The connection may have failed, or someone else changed this order. The list was refreshed: please check it and try again.",
+    "newOrders": "{{count}} new orders are marked below",
+    "newBadge": "New"
   },
   "expenses": {
     "category": "Category",
@@ -481,6 +486,9 @@
     "zonePrice": "Shipping price (EGP)",
     "zoneFreeAbove": "Free shipping above (EGP, optional)",
     "zoneActive": "Available to customers",
+    "zoneGovernorates": "Governorates in this area ({{count}})",
+    "zoneGovernoratesHelp": "The customer picks a governorate at checkout and this area's price is used. Tick every governorate this area covers.",
+    "zoneGovernoratesNone": "No governorate ticked: customers choose this area by its name, like before.",
     "addZone": "+ Add zone",
     "errZone": "Every zone needs a name and a price.",
     "customTitle": "Extra fields you add",
@@ -580,7 +588,8 @@
     "homeProductsTitle": "Products on the home page",
     "homeProductsHelp": "How many products the home page shows. The rest are always on the Products page, one tap away. Choose \"None\" if you want the home page to be only about your brand.",
     "homeProductsNone": "None: only a \"Shop all products\" button",
-    "homeProductsOption": "{{n}} products"
+    "homeProductsOption": "{{n}} products",
+    "headLinesHelp": "Press Enter where you want the line to end. The shop shows your lines exactly as you type them."
   },
   "errors": {
     "generic": "Something went wrong placing your order. Please try again.",
@@ -624,6 +633,35 @@
     "apartment": "Apartment",
     "landmark": "Nearby landmark",
     "notes": "Order notes"
+  },
+  "governorates": {
+    "cairo": "Cairo",
+    "giza": "Giza",
+    "qalyubia": "Qalyubia",
+    "alexandria": "Alexandria",
+    "beheira": "Beheira",
+    "matrouh": "Matrouh",
+    "damietta": "Damietta",
+    "dakahlia": "Dakahlia",
+    "gharbia": "Gharbia",
+    "kafr-el-sheikh": "Kafr El Sheikh",
+    "monufia": "Monufia",
+    "sharqia": "Sharqia",
+    "port-said": "Port Said",
+    "ismailia": "Ismailia",
+    "suez": "Suez",
+    "north-sinai": "North Sinai",
+    "south-sinai": "South Sinai",
+    "beni-suef": "Beni Suef",
+    "fayoum": "Fayoum",
+    "minya": "Minya",
+    "asyut": "Asyut",
+    "sohag": "Sohag",
+    "qena": "Qena",
+    "luxor": "Luxor",
+    "aswan": "Aswan",
+    "red-sea": "Red Sea",
+    "new-valley": "New Valley"
   },
   "promos": {
     "title": "Promo codes",
@@ -862,7 +900,8 @@
     "backupNever": "You haven't downloaded a backup yet. Please download one now, then every week.",
     "backupDue": "It's been {{days}} days since your last backup.",
     "backupGo": "Download a backup",
-    "salesSplit": "Of these sales: {{web}} from the website and {{outside}} made outside the website."
+    "salesSplit": "Of these sales: {{web}} from the website and {{outside}} made outside the website.",
+    "newOrders": "{{count}} new orders since you last opened the orders"
   },
   "exports": {
     "button": "Export to Excel",

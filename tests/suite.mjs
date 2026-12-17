@@ -64,7 +64,7 @@ await rejects(placeOrder(db, mk([{ productId: 'n1', quantity: 1 }], {}, { ...cus
 try { await placeOrder(db, mk([{ productId: 'n1', quantity: 1 }], {}, { ...cust, street: '' })); assert.fail(); } catch (e) { assert.equal(e.code, 'BAD_FIELD'); assert.equal(e.meta.field, 'street'); }
 ok('default rules: name/phone/street required (BAD_FIELD names the field)');
 // shop turns street off and email on+required; floor stays hidden even if sent
-db = makeDb(base({ checkout: { fields: { street: { show: false, required: true }, email: { show: true, required: true }, name: { show: false, required: false } } } }));
+db = makeDb(base({ checkout: { fieldsVersion: 2, fields: { street: { show: false, required: true }, email: { show: true, required: true }, name: { show: false, required: false }, city: { show: true, required: false } } } }));
 await rejects(placeOrder(db, mk([{ productId: 'n1', quantity: 1 }], {}, { ...cust, street: '' })), 'BAD_FIELD');   // email now required
 await rejects(placeOrder(db, mk([{ productId: 'n1', quantity: 1 }], {}, { ...cust, street: '', email: 'bad' })), 'BAD_EMAIL');
 r = await placeOrder(db, mk([{ productId: 'n1', quantity: 1 }], {}, { ...cust, street: 'IGNORED', email: 'a@b.co', floor: '3' }));

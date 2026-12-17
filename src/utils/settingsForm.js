@@ -21,10 +21,14 @@ export function slideToForm(s) {
   };
 }
 
+// Update 64: a headline keeps the line breaks the shop typed (only the ends are trimmed), and
+// Windows line endings become plain ones so the shop shows exactly the same break.
+const keepLines = (value) => String(value || '').replace(/\r\n?/g, '\n').replace(/^\s+|\s+$/g, '');
+
 export function formToSlide(f) {
   return {
     imageUrl: f.imageUrl.trim(),
-    headline: { en: f.headlineEn.trim(), ar: f.headlineAr.trim() || f.headlineEn.trim() },
+    headline: { en: keepLines(f.headlineEn), ar: keepLines(f.headlineAr) || keepLines(f.headlineEn) },
     subtext: { en: f.subtextEn.trim(), ar: f.subtextAr.trim() || f.subtextEn.trim() },
     cta: { en: f.ctaEn.trim(), ar: f.ctaAr.trim() || f.ctaEn.trim() },
     productId: f.productId || '',

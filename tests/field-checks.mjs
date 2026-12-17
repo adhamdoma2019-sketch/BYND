@@ -27,7 +27,7 @@ const shared = (f) => fs.readFileSync(f, 'utf8').split(marker)[1];
 assert.ok(shared('api/_lib/contactChecks.js') === shared('src/utils/contactChecks.js'));
 ok('browser and server copies are identical');
 
-const tenant = { checkout: { fields: { area: { show: true, required: false }, landmark: { show: true, required: false } } } };
+const tenant = { checkout: { fieldsVersion: 2, fields: { area: { show: true, required: false }, landmark: { show: true, required: false }, city: { show: true, required: false } } } };
 const base = { name: 'Ali Hassan', phone: '01012345678', email: '', street: '12 Tahrir Street', building: '5', area: '', city: 'Cairo', country: '', notes: '', floor: '', apartment: '', landmark: '' };
 assert.equal(applyCustomerRules(base, tenant).city, 'Cairo');
 assert.throws(() => applyCustomerRules({ ...base, name: '12345' }, tenant), (e) => e.code === 'BAD_NAME');

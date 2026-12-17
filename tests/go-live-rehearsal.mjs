@@ -115,12 +115,12 @@ assert.equal(withZone.totalAmount, 160, '100 + 60 delivery, the browser cannot s
 ok('odd promo codes and invented delivery areas are refused; the real area fee is added by the server');
 
 // 7. fake customer data
-for (const bad of [{ ...cust, name: '12345' }, { ...cust, name: 'aaaaaa' }, { ...cust, phone: '123' }, { ...cust, phone: '01999999999' }, { ...cust, city: '' }]) {
+for (const bad of [{ ...cust, name: '12345' }, { ...cust, name: 'aaaaaa' }, { ...cust, phone: '123' }, { ...cust, phone: '01999999999' }, { ...cust, street: '' }]) {
   db = world2();
   assert.ok(await refused(db, { tenantId: 'bynd', customer: bad, items: [{ productId: 'p1', quantity: 1, selections: {} }] }), JSON.stringify(bad));
   assert.equal(ordersIn(db).length, 0);
 }
-ok('digit-only names, repeated letters, short or non-Egyptian-mobile phones and a missing city are refused');
+ok('digit-only names, repeated letters, short or non-Egyptian-mobile phones and a missing street are refused');
 
 // 8. money is exact and what the customer is told contains no private data
 db = world2();

@@ -86,7 +86,7 @@ export default function Hero({
   );
 
   const arrowClass =
-    'absolute top-1/2 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-[#fff] transition hover:bg-black/60';
+    'absolute top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/40 text-[#fff] transition hover:bg-black/60 sm:flex';
   const chevron = (d) => (
     <svg
       viewBox="0 0 24 24"
@@ -137,13 +137,19 @@ export default function Hero({
             {/* dark gradient so the text is readable on any photo */}
             <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/35 to-black/10" />
 
-            <div className="relative mx-auto flex h-full min-h-[58svh] max-w-6xl flex-col justify-end px-5 pb-12 pt-20 sm:min-h-[66vh] sm:px-8 sm:pb-20">
+            {/* Update 64: on a phone the two arrows sat on top of the headline (they are round and
+                fixed at the middle of the banner), and the dots sat right under the button. The
+                arrows are now phones-off (swiping and the dots still work) and the text starts
+                further in on bigger screens, so nothing covers the words or the button. */}
+            <div className="relative mx-auto flex h-full min-h-[58svh] max-w-6xl flex-col justify-end px-5 pb-16 pt-20 sm:min-h-[66vh] sm:px-16 sm:pb-20">
               {/* The card has a plain dark background (no blur: blur is heavy for phones). */}
               <div className={card ? 'max-w-2xl rounded-lg bg-black/60 p-5 sm:p-8' : ''}>
                 {slide.headline && (
                   <h1
                     className={
-                      'font-display max-w-3xl font-bold leading-[1.05] tracking-tight text-[#fff] ' +
+                      // Update 64: whitespace-pre-line keeps the line breaks the shop typed in
+                      // Admin > Settings (MOVE. ACHIEVE. on one line, REPEAT. on the next).
+                      'font-display max-w-3xl whitespace-pre-line font-bold leading-[1.05] tracking-tight text-[#fff] ' +
                       (card ? 'text-3xl sm:text-5xl' : 'text-4xl sm:text-6xl lg:text-7xl')
                     }
                   >

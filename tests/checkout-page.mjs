@@ -64,12 +64,12 @@ assert.match(h, /<form/); assert.match(h, /checkout\.title/); assert.match(h, /d
 assert.match(h, /checkoutFields\.name/); assert.match(h, /checkoutFields\.phone/); assert.match(h, /<input[^>]*type="tel"[^>]*dir="ltr"|<input[^>]*dir="ltr"[^>]*type="tel"/);
 assert.match(h, /<button type="submit"[^>]*>checkout\.placeOrder<\/button>/); assert.doesNotMatch(h, /<button type="submit" disabled/);
 assert.match(h, /checkout\.cod/); assert.match(h, /400/, 'the total of 2 x 200 is shown');
-assert.match(h, /<option value="z1" selected/, 'one active area is pre-selected');
+assert.match(h, /<option value="z:z1" selected/, 'one active area is pre-selected');
 ok('normal order: form, top total, name / phone boxes (phone typed left-to-right), COD line, Place order enabled, the only area pre-selected');
 
 // 3. several areas -> nothing pre-selected; an inactive area is not offered
 h = draw([line()], shop({ shipping: { zones: [zone('z1'), zone('z2'), zone('z3', 10, { active: false })] } }));
-assert.match(h, /<option value="" selected/); assert.doesNotMatch(h, /<option value="z1" selected/); assert.match(h, /Zone z2/); assert.doesNotMatch(h, /Zone z3/);
+assert.match(h, /<option value="" selected/); assert.doesNotMatch(h, /<option value="z:z1" selected/); assert.match(h, /Zone z2/); assert.doesNotMatch(h, /Zone z3/);
 ok('several areas: customer must choose (empty choice selected); switched-off areas are not offered');
 
 // 4. the hidden bot trap is there and hidden
@@ -152,5 +152,20 @@ assert.doesNotMatch(h, /data-fee-hint/);
 h = draw([line()], { id: 'bynd', slug: 'bynd' });                      // no delivery areas: no hint
 assert.doesNotMatch(h, /data-fee-hint/);
 ok('design step 1: promo folded behind "Have a promo code?" (an applied code stays visible); fee hint only while no area is chosen');
+
+// Update 66: a plain "Chat on WhatsApp" link under Place order, for phones (the round button is hidden here on phones).
+const wa = (contact, extra = {}) => shop({ defaultCountryCode: '20', contact, ...extra });
+h = draw([line()], wa({ whatsapp: '01557929531', floatingWhatsapp: true }));
+assert.match(h, /data-checkout-whatsapp/); assert.match(h, /href="https:\/\/wa\.me\/201557929531\?text=contact\.whatsappHello"/);
+assert.match(h, /<p class="text-center text-sm md:hidden"><a [^>]*data-checkout-whatsapp[^>]*>contact\.whatsappLabel<\/a>/);
+assert.ok(h.indexOf('data-checkout-whatsapp') > h.indexOf('checkout.placeOrder'), 'the link sits AFTER the Place order button');
+assert.match(h, /target="_blank"/); assert.match(h, /rel="noreferrer"/);
+assert.doesNotMatch(h.slice(h.indexOf('<a ', h.indexOf('data-checkout-whatsapp') - 300), h.indexOf('data-checkout-whatsapp') + 200), /fixed|absolute/, 'the link is in the normal page flow: it can never cover the button');
+h = draw([line()], wa({ whatsapp: '01557929531', floatingWhatsapp: true }), 'ar'); assert.match(h, /data-checkout-whatsapp/);
+h = draw([line()], wa({ whatsapp: '01557929531', floatingWhatsapp: false })); assert.doesNotMatch(h, /data-checkout-whatsapp/);   // round button switched off = no link either
+h = draw([line()], wa({ whatsapp: '', floatingWhatsapp: true })); assert.doesNotMatch(h, /data-checkout-whatsapp/);               // no number
+h = draw([line()], wa(undefined)); assert.doesNotMatch(h, /data-checkout-whatsapp/); assert.match(h, /<form/);                    // no contact settings: no crash
+h = draw([], wa({ whatsapp: '01557929531', floatingWhatsapp: true })); assert.doesNotMatch(h, /data-checkout-whatsapp/);       // empty cart page has no form
+ok('update 66: the phone-only "Chat on WhatsApp" link follows the same switch and number as the round button, sits after Place order in the page flow, and never crashes a shop without contact settings');
 
 console.log('ALL ' + n + ' CHECKOUT-PAGE CHECKS PASSED');

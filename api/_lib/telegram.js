@@ -12,6 +12,8 @@ const LABELS = {
     customer: 'Customer',
     phone: 'Phone',
     address: 'Address',
+    floor: 'Floor',
+    apartment: 'Apartment',
     items: 'Items',
     wall: 'Wall',
     pieces: 'pieces',
@@ -26,6 +28,8 @@ const LABELS = {
     customer: 'العميل',
     phone: 'الهاتف',
     address: 'العنوان',
+    floor: 'الدور',
+    apartment: 'الشقة',
     items: 'المنتجات',
     wall: 'جدار',
     pieces: 'قطعة',
@@ -63,9 +67,19 @@ export function buildOrderMessage({ order, orderNumberLabel, adminUrl }, lang = 
   lines.push(`${escapeHtml(L.customer)}: ${escapeHtml(c.name)}`);
   lines.push(`${escapeHtml(L.phone)}: ${escapeHtml(c.phone)}`);
   if (c.address) lines.push(`${escapeHtml(L.address)}: ${escapeHtml(c.address)}`);
-  if (order.shipping?.zoneName) {
-    lines.push(`📍 ${escapeHtml(pick(order.shipping.zoneName, lang))}`);
-  }
+  // Update 64: the combined address line has no flat number, and a courier in Egypt needs the
+  // floor and the apartment. Each line appears only when the customer filled it in.
+  if (c.floor) lines.push(`${escapeHtml(L.floor)}: ${escapeHtml(c.floor)}`);
+  if (c.apartment) lines.push(`${escapeHtml(L.apartment)}: ${escapeHtml(c.apartment)}`);
+  // Update 65: the governorate the customer chose, next to the delivery area (the courier reads both).
+  const gov = order.shipping?.governorate;
+  const area = [
+    gov ? pick(gov, lang) : '',
+    order.shipping?.zoneName ? pick(order.shipping.zoneName, lang) : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
+  if (area) lines.push(`📍 ${escapeHtml(area)}`);
   lines.push('');
   lines.push(`${escapeHtml(L.items)}:`);
   for (const item of order.items || []) {

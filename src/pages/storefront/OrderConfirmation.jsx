@@ -1,3 +1,4 @@
+import { useMemo } from 'react';
 import { useLocation, useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../context/LanguageContext';
@@ -11,13 +12,20 @@ import OrderProgress from '../../components/storefront/OrderProgress';
 import WhatsAppOrderButton from '../../components/storefront/WhatsAppOrderButton';
 import { shopPath } from '../../utils/shopPaths';
 import { useShopSlug } from '../../hooks/useShopSlug';
+import { readLastOrder } from '../../utils/lastOrder';
 
 export default function OrderConfirmation() {
   const slug = useShopSlug();
-  const { state } = useLocation();
+  const { state: fromCheckout } = useLocation();
   const { t } = useTranslation();
   const { language } = useLanguage();
   const { tenant } = useStorefront();
+  // Update 64: a refresh (or coming back to the tab) loses what Checkout handed over, so the order
+  // number and the receipt are read back from this browser's copy of the last order.
+  const state = useMemo(
+    () => fromCheckout || readLastOrder(tenant?.id || slug),
+    [fromCheckout, tenant?.id, slug]
+  );
   const accent = /^#[0-9a-fA-F]{6}$/.test(tenant?.theme?.accent || '') ? tenant.theme.accent : '';
   const shopName = tenant?.name?.[language] || tenant?.name?.en || '';
   const trackUrl = typeof window !== 'undefined' ? `${window.location.origin}${shopPath(slug, '/track')}` : '';

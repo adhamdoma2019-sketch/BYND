@@ -19,6 +19,7 @@ import {
 import { computeTotals, round2 } from './pricing.js';
 import { SAFETY_MAX_QTY, checkTotalQty, groupKeyOf, groupQuantities, tierFor, tierGroupOption, cleanPackage, packageAddition } from './quantityPrices.js';
 import { cleanSelections, selectionSignature, resolveSelections, stripHidden } from './options.js';
+import { resolveDelivery, governorateLabel } from './governorates.js';
 import { cleanWallId, cleanWallsInput, buildWalls } from './wall.js';
 import { cleanOrderToken, tokenRef, savedResult, TOKEN_KEEP_MS } from './orderToken.js';
 import {
@@ -98,12 +99,14 @@ export function validateInput(body) {
     items,
     walls: cleanWallsInput(body.walls), // the walls the customer planned (checked later against the real product)
     zoneId: cleanText(body.zoneId, 60),
+    // Update 65: the governorate the customer picked ('' when the shop's areas are not mapped to any)
+    governorate: cleanText(body.governorate, 40).toLowerCase(),
     promoCode: cleanPromoCode(body.promoCode),
     orderToken: cleanOrderToken(body.orderToken), // one-time code against double orders ('' = none)
   };
 }
 
-export async function placeOrder(db, { tenantId, customer, custom, items, walls = [], zoneId, promoCode, orderToken = '' }) {
+export async function placeOrder(db, { tenantId, customer, custom, items, walls = [], zoneId, governorate = '', promoCode, orderToken = '' }) {
   const tenantRef = db.collection('tenants').doc(tenantId);
   const counterRef = db.collection('counters').doc(tenantId);
   const orderRef = db.collection('orders').doc();
@@ -142,6 +145,24 @@ export async function placeOrder(db, { tenantId, customer, custom, items, walls 
 
     // The shop's rules about which customer details are needed.
     const cleanCustomer = applyCustomerRules(customer, tenant);
+    // Update 65: the governorate decides the delivery area and its price, on the server.
+    // A browser that sends a governorate together with a cheaper area is charged for the
+    // area that really belongs to the governorate.
+    const delivery = resolveDelivery(tenant, { governorate, zoneId });
+    if (delivery.governorate) {
+      cleanCustomer.governorate = governorateLabel(delivery.governorate);
+      // The one-line address the courier reads: the governorate replaces the typed city
+      // (which is off by default now, but still works when the shop switches it back on).
+      cleanCustomer.address = [
+        cleanCustomer.street,
+        cleanCustomer.building,
+        cleanCustomer.area,
+        cleanCustomer.city || delivery.governorate.en,
+        cleanCustomer.country,
+      ]
+        .filter(Boolean)
+        .join(', ');
+    }
     // ... and the extra questions the shop added itself.
     const customFields = applyCustomFields(custom, tenant);
 
@@ -340,7 +361,7 @@ export async function placeOrder(db, { tenantId, customer, custom, items, walls 
     const totals = computeTotals({
       tenant,
       lines: orderItems.map((l) => ({ ...l, tiered: l.tierMinQty > 0 || l.packageSize > 0 })),
-      zoneId,
+      zoneId: delivery.zoneId,
       promo: promoSnap && promoSnap.exists ? promoSnap.data() : null,
       promoCode,
       strict: true,
@@ -416,7 +437,13 @@ export async function placeOrder(db, { tenantId, customer, custom, items, walls 
       discount: totals.discount,
       promo: totals.promo, // { code, type, value, discount } or null
       shipping: totals.zone
-        ? { zoneId: totals.zone.id, zoneName: totals.zone.name, fee: totals.shippingFee }
+        ? {
+            zoneId: totals.zone.id,
+            zoneName: totals.zone.name,
+            // Update 65: the governorate the customer chose, next to the area it belongs to
+            ...(delivery.governorate ? { governorate: governorateLabel(delivery.governorate) } : {}),
+            fee: totals.shippingFee,
+          }
         : null,
       shippingFee: totals.shippingFee,
       totalAmount: totals.total,
