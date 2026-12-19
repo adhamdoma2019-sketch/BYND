@@ -291,8 +291,9 @@ await build({
           const before = src;
           src = src
             .replace('const [quote, setQuote] = useState(null);', 'const [quote, setQuote] = useState(globalThis.__quote || null);')
-            .replace('const [quoteFailed, setQuoteFailed] = useState(false);', 'const [quoteFailed, setQuoteFailed] = useState(globalThis.__failed === true);');
-          if (src === before || !src.includes('globalThis.__failed')) throw new Error('update65 test: the page changed shape, update this test');
+            .replace('const [quoteFailed, setQuoteFailed] = useState(false);', 'const [quoteFailed, setQuoteFailed] = useState(globalThis.__failed === true);')
+            .replace("const [quoteArea, setQuoteArea] = useState('');", "const [quoteArea, setQuoteArea] = useState(globalThis.__quote ? (globalThis.__quoteArea ?? '') : '');");
+          if (src === before || !src.includes('globalThis.__failed') || !src.includes('globalThis.__quoteArea')) throw new Error('update65 test: the page changed shape, update this test');
           return { contents: src, loader: 'jsx' };
         });
         b.onResolve({ filter: /^(react-router-dom|react-i18next)$/ }, (a) => ({ path: a.path, namespace: 'stub' }));
@@ -345,7 +346,8 @@ assert.match(h, /checkoutFields\.street/);
 // an area with no governorates shows up under "other areas"
 h = draw({ ...ownerShop(), shipping: { zones: [...OWNER_ZONES, { id: 'zpickup', name: { en: 'Pick up', ar: 'استلام' }, price: 0, active: true }] } });
 assert.match(h, /<optgroup label="checkout\.otherAreas"/);
-assert.match(h, /<option value="z:zpickup">Pick up — /);
+assert.match(h, /<option value="z:zpickup">Pick up<\/option>/, 'update 67: the name only, no price in the dropdown');
+assert.doesNotMatch(h, /<option[^>]*>[^<]*(EGP|—|\d{2})/, 'update 67: no option shows a price');
 // Arabic: the same governorates, in Arabic (the names come from i18n, so the key is the label here)
 h = draw(ownerShop(), 'ar');
 assert.match(h, /<option value="g:cairo"/);

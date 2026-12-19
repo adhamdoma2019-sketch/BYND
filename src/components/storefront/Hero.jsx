@@ -143,13 +143,17 @@ export default function Hero({
                 further in on bigger screens, so nothing covers the words or the button. */}
             <div className="relative mx-auto flex h-full min-h-[58svh] max-w-6xl flex-col justify-end px-5 pb-16 pt-20 sm:min-h-[66vh] sm:px-16 sm:pb-20">
               {/* The card has a plain dark background (no blur: blur is heavy for phones). */}
-              <div className={card ? 'max-w-2xl rounded-lg bg-black/60 p-5 sm:p-8' : ''}>
+              <div className={card ? 'max-w-2xl rounded-lg bg-black/60 p-5 sm:p-8 lg:max-w-3xl' : ''}>
                 {slide.headline && (
                   <h1
                     className={
-                      // Update 64: whitespace-pre-line keeps the line breaks the shop typed in
+                      // Update 64: whitespace-pre-line keeps the line breaks the shop typed in (on phones).
+                      // Update 67: from md up the headline flows by itself (a typed break is NOT forced on a wide
+                      // screen) and from lg up it may use the whole width of the banner (max-w-3xl = 768 px was a
+                      // little too narrow for MOVE. ACHIEVE. REPEAT. at 72 px). The font size is NOT changed; a
+                      // headline that really is too long for the screen still wraps by itself.
                       // Admin > Settings (MOVE. ACHIEVE. on one line, REPEAT. on the next).
-                      'font-display max-w-3xl whitespace-pre-line font-bold leading-[1.05] tracking-tight text-[#fff] ' +
+                      'font-display max-w-3xl whitespace-pre-line font-bold leading-[1.05] tracking-tight text-[#fff] md:whitespace-normal lg:max-w-none ' +
                       (card ? 'text-3xl sm:text-5xl' : 'text-4xl sm:text-6xl lg:text-7xl')
                     }
                   >

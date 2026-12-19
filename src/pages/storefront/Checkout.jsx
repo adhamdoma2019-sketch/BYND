@@ -87,6 +87,7 @@ export default function Checkout() {
   const [promoOpen, setPromoOpen] = useState(false); // the promo box stays folded behind a link until tapped
   const [appliedCode, setAppliedCode] = useState('');
   const [quote, setQuote] = useState(null);
+  const [quoteArea, setQuoteArea] = useState(''); // the area (zone + governorate) the answer in `quote` was worked out for
   const [quoteBusy, setQuoteBusy] = useState(false); // waiting for the server's answer
   const [quoteFailed, setQuoteFailed] = useState(false); // the server could not be asked
   const [error, setError] = useState('');
@@ -129,6 +130,7 @@ export default function Checkout() {
         const q = await getQuote({ tenantId: tenant.id, items, zoneId, governorate, promoCode: appliedCode });
         if (id === requestId.current) {
           setQuote(q);
+          setQuoteArea(`${zoneId}|${governorate}`);
           setQuoteFailed(false);
         }
       } catch {
@@ -295,8 +297,19 @@ export default function Checkout() {
   const shown = quote || { subtotal, discount: 0, shippingFee: 0, total: subtotal };
   // Update 45: with an area chosen but no answer from the server yet (or it could not be asked), the delivery fee
   // is NOT known: never show it as "Free" and dim the totals. The order itself is always priced by the server.
-  const feeUnknown = Boolean(chosenZone) && !quote;
+  // Update 67: an answer worked out for ANOTHER area (the customer just changed the governorate) is not the fee
+  // of this area either, so the shipping row shows a dash until the new answer arrives (never an old fee under a new name).
+  const quoteIsForThisArea = Boolean(quote) && quoteArea === `${zoneId}|${governorate}`;
+  const feeUnknown = Boolean(chosenZone) && !quoteIsForThisArea;
   const waitingForFee = feeUnknown && !quoteFailed;
+  // The place the fee is for, in the language of the page: the governorate, or the area's name.
+  const chosenPlace = governorate
+    ? t(`governorates.${governorate}`, { defaultValue: governorate })
+    : chosenZone
+      ? chosenZone.name?.[language] || chosenZone.name?.en || ''
+      : '';
+  const shippingLabel = chosenPlace ? t('checkout.shippingTo', { place: chosenPlace }) : t('checkout.shipping');
+  const shippingValue = feeUnknown ? '—' : shown.shippingFee === 0 ? t('checkout.free') : money(shown.shippingFee);
 
   return (
     <div className="min-h-screen pb-28 md:pb-12">
@@ -336,13 +349,26 @@ export default function Checkout() {
           </div>
           );
         })}
-        <div className="mt-2 flex justify-between border-t border-ink/10 pt-2 text-sm font-semibold" data-checkout-top-total>
+        {hasAreas && chosenZone && (
+          <div className="mt-2 flex justify-between border-t border-ink/10 pt-2 text-sm" data-checkout-top-shipping aria-live="polite">
+            <span className="text-ink-soft">{shippingLabel}</span>
+            <span className={waitingForFee ? 'opacity-60' : undefined}>{shippingValue}</span>
+          </div>
+        )}
+        <div
+          className={
+            'flex justify-between text-sm font-semibold ' +
+            (hasAreas && chosenZone ? 'pt-1' : 'mt-2 border-t border-ink/10 pt-2')
+          }
+          data-checkout-top-total
+          aria-live="polite"
+        >
           <span>{t('checkout.total')}</span>
           <span className={waitingForFee ? 'opacity-60' : undefined}>{money(shown.total)}</span>
         </div>
         {hasAreas && !chosenZone && (
           <p className="mt-1 text-xs text-ink-faint" data-fee-hint>
-            {t('checkout.chooseAreaForFee')}
+            {t(choices.governorates.length > 0 ? 'checkout.chooseGovernorateForFee' : 'checkout.chooseAreaForFee')}
           </p>
         )}
       </div>
@@ -521,8 +547,7 @@ export default function Checkout() {
               </option>
               {choices.governorates.map((g) => (
                 <option key={g.key} value={`g:${g.key}`}>
-                  {t(`governorates.${g.key}`, { defaultValue: g.name[language] || g.name.en })} —{' '}
-                  {money(g.price)}
+                  {t(`governorates.${g.key}`, { defaultValue: g.name[language] || g.name.en })}
                 </option>
               ))}
               {choices.otherZones.length > 0 &&
@@ -530,14 +555,14 @@ export default function Checkout() {
                   <optgroup label={t('checkout.otherAreas')}>
                     {choices.otherZones.map((z) => (
                       <option key={z.id} value={`z:${z.id}`}>
-                        {z.name?.[language] || z.name?.en} — {money(z.price)}
+                        {z.name?.[language] || z.name?.en}
                       </option>
                     ))}
                   </optgroup>
                 ) : (
                   choices.otherZones.map((z) => (
                     <option key={z.id} value={`z:${z.id}`}>
-                      {z.name?.[language] || z.name?.en} — {money(z.price)}
+                      {z.name?.[language] || z.name?.en}
                     </option>
                   ))
                 ))}
@@ -620,7 +645,7 @@ export default function Checkout() {
         )}
 
         {/* ----- totals (calculated by the server) ----- */}
-        <div className="space-y-1 rounded-md border border-ink/10 bg-paper-soft p-4 text-sm">
+        <div className="space-y-1 rounded-md border border-ink/10 bg-paper-soft p-4 text-sm" aria-live="polite">
           <div className="flex justify-between">
             <span className="text-ink-soft">{t('storefront.subtotal')}</span>
             <span>{money(shown.subtotal)}</span>
@@ -633,14 +658,8 @@ export default function Checkout() {
           )}
           {hasAreas && (
             <div className="flex justify-between">
-              <span className="text-ink-soft">{t('checkout.shipping')}</span>
-              <span>
-                {!chosenZone || feeUnknown
-                  ? '—'
-                  : shown.shippingFee === 0
-                    ? t('checkout.free')
-                    : money(shown.shippingFee)}
-              </span>
+              <span className="text-ink-soft">{shippingLabel}</span>
+              <span>{!chosenZone ? '—' : shippingValue}</span>
             </div>
           )}
           <div className="flex justify-between border-t border-ink/10 pt-2 text-base font-semibold">
