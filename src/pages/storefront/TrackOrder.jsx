@@ -11,6 +11,7 @@ import { trackOrder } from '../../firebase/orders.service';
 import TrackResult from '../../components/storefront/TrackResult';
 import { shopPath } from '../../utils/shopPaths';
 import { useShopSlug } from '../../hooks/useShopSlug';
+import { orderNumberExample } from '../../utils/orderExample';
 
 const inputClass =
   'mt-1 w-full rounded border border-ink/15 bg-white px-3 py-2 text-ink outline-none focus-visible:border-brass';
@@ -70,7 +71,7 @@ export default function TrackOrder() {
               type="text"
               dir="ltr"
               autoComplete="off"
-              placeholder={t('track.orderNumberExample')}
+              placeholder={orderNumberExample(tenant)}
               value={orderNumber}
               onChange={(e) => setOrderNumber(e.target.value)}
               className={inputClass}

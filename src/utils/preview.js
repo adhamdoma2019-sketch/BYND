@@ -91,7 +91,7 @@ export function applyDraft(tenant, draft) {
 // stay as saved, and private costs are never part of a product record at all.
 export const PRODUCT_DRAFT_KEYS = [
   'name', 'description', 'price', 'priceTiers', 'packageQty', 'packagePrice', 'tierGroupOption', 'minQty', 'maxQty', 'shippingExtra', 'imageUrl', 'videoUrl', 'images',
-  'relatedIds', 'isPreorder', 'backorder', 'countedOptions', 'preorderStyle', 'comingSoon', 'wallDesigner', 'options',
+  'relatedIds', 'isPreorder', 'backorder', 'countedOptions', 'preorderStyle', 'comingSoon', 'wallDesigner', 'colourQuantities', 'options',
   'preorderMessage',
 ];
 

@@ -25,7 +25,7 @@
     "preorderCartNotice": "Your cart has a preorder item. It will ship once it's ready, and we'll contact you with the date.",
     "heroDefaultHeadline": "Every achievement deserves a place",
     "shopNow": "Shop now",
-    "collection": "Collection",
+    "collection": "The Collection",
     "allProducts": "All products",
     "productCount": "{{n}} products",
     "productCountOne": "1 product",
@@ -357,7 +357,9 @@
     "categoryAr": "Category (Arabic)",
     "categoryHelp": "Optional, for example \"Medal displays\" or \"Plates\". When your shop has two or more categories, customers get filter buttons on the Products page.",
     "featuredCheck": "Featured: show this product first on the home page",
-    "featuredHelp": "Featured products come first on the home page (sold-out ones never do). The home page still shows only as many products as you chose in Settings > Banner."
+    "featuredHelp": "Featured products come first on the home page (sold-out ones never do). The home page still shows only as many products as you chose in Settings > Banner.",
+    "colourQuantitiesCheck": "Colour quantities: the customer chooses a quantity for each colour",
+    "colourQuantitiesHelp": "On the product page every colour of the first colour list in Options gets its own - / + counter, and one button adds them all (for example 2 black + 3 blue). Use it instead of the wall designer: ticking one switches the other off."
   },
   "orders": {
     "allStatuses": "All statuses",
@@ -1078,7 +1080,6 @@
     "title": "Track my order",
     "intro": "Enter your order number and the phone number you used when ordering to see where your order is.",
     "orderNumber": "Order number",
-    "orderNumberExample": "BYND-1001",
     "phone": "Phone number used on the order",
     "privacyNote": "We ask for your phone number only to make sure the order is yours. You will see the status and dates only.",
     "submit": "Track order",
@@ -1321,5 +1322,15 @@
       "OUT_OF_STOCK": "Not enough stock of \"{{name}}\" ({{n}} left). Add stock first (Products > Add stock), then record the sale.",
       "UNAVAILABLE": "One of the products was not found. Refresh the page and try again."
     }
+  },
+  "mix": {
+    "title": "Choose your colours and quantities",
+    "hint": "Tap + on each colour you want. You can mix as many colours as you like, then add everything to the cart at once.",
+    "empty": "Nothing chosen yet",
+    "total": "Total: {{price}}",
+    "pickOne": "Please choose a quantity for at least one colour.",
+    "add": "Add one {{name}}",
+    "remove": "Remove one {{name}}",
+    "quantityOf": "Quantity of {{name}}"
   }
 }

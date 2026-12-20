@@ -93,7 +93,7 @@ const form = read('src/utils/settingsForm.js');
 assert.match(form, /const keepLines/);
 const en = JSON.parse(read('src/i18n/en.json'));
 const ar = JSON.parse(read('src/i18n/ar.json'));
-assert.equal(en.storefront.collection, 'Collection');
+assert.equal(en.storefront.collection, 'The Collection');
 assert.ok(ar.storefront.collection);
 for (const d of [en, ar]) {
   assert.ok(d.stats.newOrders && d.orders.newOrders && d.orders.newBadge && d.settingsPage.headLinesHelp);

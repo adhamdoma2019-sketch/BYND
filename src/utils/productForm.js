@@ -101,6 +101,8 @@ export function productFields(data) {
     comingSoon: data.comingSoon === true,
     // "Wall designer" on the product page (update 27): the customer plans the layout, the pieces = the quantity.
     wallDesigner: data.wallDesigner === true,
+    // "Colour quantities" (update 69): a - / + counter per colour; never together with the wall designer.
+    colourQuantities: data.colourQuantities === true && data.wallDesigner !== true,
     options, // colors, activity, extension... (public)
     preorderMessage: {
       en: usesMessage ? data.preorderMessageEn || '' : '',

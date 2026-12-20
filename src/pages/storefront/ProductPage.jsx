@@ -18,6 +18,7 @@ import ProductGallery from '../../components/storefront/ProductGallery';
 import TrustStrip from '../../components/storefront/TrustStrip';
 import { pictureTexts } from '../../utils/pictureText';
 import { WALL_MAX } from '../../utils/wallLayout';
+import ColourQuantities from '../../components/storefront/ColourQuantities';
 import { wallColorOption, wallPalette, colourLimit, hasUnpainted, wallLines } from '../../utils/wallColors';
 import { resolveChoice, cleanSelections, textKey, visibleOptions, stripHidden } from '../../utils/productOptions';
 import { listStorefrontProducts } from '../../firebase/products.service';
@@ -75,6 +76,8 @@ export default function ProductPage() {
     return () => io.disconnect();
   }, [buyBtnEl]);
   const [showMissing, setShowMissing] = useState(false);
+  const [mix, setMix] = useState({}); // update 69: pieces per colour { colourId: n } (products with 'colour quantities')
+  const [mixWarn, setMixWarn] = useState(false); // 'Add to cart' was pressed with nothing (or too little) chosen
   const [wallCells, setWallCells] = useState([]); // the pieces (with colours) the customer has planned
   // Live preview (Admin > Products): the saved product (or none for a new one) + the unsaved form on top.
   const [base, setBase] = useState(null);
@@ -202,7 +205,9 @@ export default function ProductPage() {
   const backorder = product.backorder === true && !isPreorder; // stock first, then made to order
   const wallOn = product.wallDesigner === true; // the customer plans a wall: the number of pieces = the quantity
   // With colours: the wall's colour option, and how many pieces in all can be ordered from the stock of its colours.
-  const wallColorOpt = wallOn ? wallColorOption(product) : null;
+  // Update 69: 'colour quantities' = a - / + counter for every colour of the first colour list (no wall).
+  const mixOn = !wallOn && product.colourQuantities === true && !!wallColorOption(product);
+  const wallColorOpt = wallOn || mixOn ? wallColorOption(product) : null;
   const wallCap =
     wallColorOpt && counted && !backorder
       ? Math.min(
@@ -232,7 +237,12 @@ export default function ProductPage() {
   const minAdd = Math.max(1, limits.min - inCart); // fewest pieces to add now
   const baseMax = isPreorder || backorder ? MAX_ORDER_QTY : (wallCap ?? Math.min(left ?? stock, MAX_ORDER_QTY));
   const maxQty = Math.min(baseMax, Math.max(limits.max - inCart, 1), wallOn ? WALL_MAX : Infinity);
-  const qty = Math.max(minAdd, Math.min(quantity, Math.max(maxQty, 1)));
+  // (colour quantities: the pieces are the sum of the colour counters, 0 until the customer chooses)
+  const mixCounts = mixOn
+    ? Object.fromEntries(wallColorOpt.values.map((v) => [v.id, Math.max(0, Math.floor(Number(mix[v.id]) || 0))]))
+    : null;
+  const mixTotal = mixOn ? Object.values(mixCounts).reduce((a, b) => a + b, 0) : 0;
+  const qty = mixOn ? mixTotal : Math.max(minAdd, Math.min(quantity, Math.max(maxQty, 1)));
   // Counted stock is too low for the shop's minimum order: can't be bought right now.
   const belowMinStock = !isPreorder && !backorder && baseMax > 0 && maxQty < minAdd;
   const partlyMade = !wallColorOpt && backorder && left !== null && left > 0 && qty > left;
@@ -295,8 +305,11 @@ export default function ProductPage() {
   const palette = wallColorOpt ? wallPalette(product, language) : null;
   const paintId = wallColorOpt ? selections[wallColorOpt.id] || '' : '';
   // (update 33: no colour is pre-selected; pieces without a colour stay unpainted until one is picked)
-  const wallNow =
-    wallCells.length === qty ? wallCells : Array.from({ length: qty }, (_, i) => ({ q: i, r: 0, c: paintId }));
+  const wallNow = mixOn
+    ? wallColorOpt.values.flatMap((v) => Array.from({ length: mixCounts[v.id] }, (_, i) => ({ q: i, r: 0, c: v.id })))
+    : wallCells.length === qty
+      ? wallCells
+      : Array.from({ length: qty }, (_, i) => ({ q: i, r: 0, c: paintId }));
   const wallUnpainted = !!wallColorOpt && hasUnpainted(wallNow);
   // For the price shown: unpainted pieces are priced like the first colour. Adding to the cart is blocked until all are painted.
   const wallPriced = wallUnpainted
@@ -345,6 +358,12 @@ export default function ProductPage() {
 
   function handleAdd() {
     if (!canBuy) return;
+    // Colour quantities: something must be chosen, and at least the shop's minimum.
+    if (mixOn && (mixTotal <= 0 || mixTotal < minAdd)) {
+      setMixWarn(true);
+      document.getElementById('colour-mix')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
     // A wall needs a colour for every piece: ask for it right at the wall.
     if (wallUnpainted) {
       setShowMissing(true);
@@ -360,7 +379,8 @@ export default function ProductPage() {
     }
     if (wall) {
       // one cart line per colour; they belong together (wallId) and the first one keeps the picture of the wall
-      const wallId = `w${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
+      // (colour quantities: plain lines, one per colour: no wall id and no picture)
+      const wallId = mixOn ? '' : `w${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
       const picture = wallNow.map(({ q, r, c }) => ({
         q,
         r,
@@ -379,9 +399,13 @@ export default function ProductPage() {
           priceDelta: ln.choice.priceDelta,
           imageUrl: ln.choice.imageUrl || pictures[0] || '',
           wallId,
-          wallCells: idx === 0 ? picture : undefined,
+          wallCells: !mixOn && idx === 0 ? picture : undefined,
         });
       });
+      if (mixOn) {
+        setMix({}); // start fresh, so a second press can never add the same pieces twice
+        setMixWarn(false);
+      }
       setAdded((n) => n + 1);
       return;
     }
@@ -453,7 +477,7 @@ export default function ProductPage() {
                 </summary>
                 <button
                   type="button"
-                  disabled={!canBuy || pkg.qty - (groupInCart % pkg.qty) > maxQty}
+                  disabled={mixOn || !canBuy || pkg.qty - (groupInCart % pkg.qty) > maxQty}
                   onClick={() => {
                     setQtyDraft(null);
                     setQuantity(Math.max(pkg.qty - (groupInCart % pkg.qty), minAdd, 1));
@@ -518,7 +542,7 @@ export default function ProductPage() {
                       <button
                         key={step.minQty}
                         type="button"
-                        disabled={!canBuy || pick > maxQty}
+                        disabled={mixOn || !canBuy || pick > maxQty}
                         onClick={() => {
                           setQtyDraft(null);
                           setQuantity(pick);
@@ -641,7 +665,31 @@ export default function ProductPage() {
 
             {canBuy && (
               <div className="mt-8">
-                {wallOn ? (
+                {mixOn ? (
+                  <ColourQuantities
+                    option={wallColorOpt}
+                    counts={mixCounts}
+                    onSet={(id, n) => {
+                      setMix((prev) => ({ ...prev, [id]: n }));
+                      setMixWarn(false);
+                      const picked = wallColorOpt.values.find((x) => x.id === id);
+                      if (n > (mixCounts[id] || 0) && picked?.imageUrl) setMainImage(picked.imageUrl);
+                    }}
+                    limitOf={(id) => colourLimit(product, selections, wallColorOpt, id)}
+                    room={Math.max(maxQty - mixTotal, 0)}
+                    leftOf={leftOfValue(wallColorOpt)}
+                    backorder={backorder}
+                    total={mixTotal}
+                    totalText={formatPrice(wallTotal, language)}
+                    warning={
+                      mixWarn
+                        ? mixTotal <= 0
+                          ? t('mix.pickOne')
+                          : t('storefront.minOrderNote', { n: limits.min })
+                        : ''
+                    }
+                  />
+                ) : wallOn ? (
                   <WallDesigner
                     quantity={qty}
                     min={minAdd}
@@ -785,7 +833,7 @@ export default function ProductPage() {
           <div className="mx-auto flex max-w-5xl items-center gap-3">
             <div className="min-w-0">
               <p className="truncate text-xs text-ink-soft">{name}</p>
-              <p className="text-lg font-semibold">{formatPrice(pkg ? wallTotal : unitPrice, language)}</p>
+              <p className="text-lg font-semibold">{formatPrice(pkg || (mixOn && qty > 0) ? wallTotal : unitPrice, language)}</p>
             </div>
             <button
               type="button"
