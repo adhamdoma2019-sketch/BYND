@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { HOME_COUNT_CHOICES, ALL_HOME_PRODUCTS, cleanHomeCount, homeProductCount, featuredProducts, hasMoreThanFeatured } from '../src/utils/productList.js';
+import { HOME_COUNT_CHOICES, homeCountChoices, ALL_HOME_PRODUCTS, cleanHomeCount, homeProductCount, featuredProducts, hasMoreThanFeatured } from '../src/utils/productList.js';
 
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 let n = 0; const ok = (l) => console.log('  ok', ++n, l);
@@ -17,11 +17,20 @@ ok('the list offers None, 1, 2 ... 12 and All products');
 
 assert.equal(cleanHomeCount(ALL_HOME_PRODUCTS), ALL_HOME_PRODUCTS);
 assert.equal(cleanHomeCount(String(ALL_HOME_PRODUCTS)), ALL_HOME_PRODUCTS);
-assert.equal(cleanHomeCount(13), 4); assert.equal(cleanHomeCount(998), 4); assert.equal(cleanHomeCount(-1), 4);
+assert.equal(cleanHomeCount(13), 13); assert.equal(cleanHomeCount(101), 4); assert.equal(cleanHomeCount(998), 4); assert.equal(cleanHomeCount(-1), 4);
 assert.equal(cleanHomeCount(1), 1); assert.equal(cleanHomeCount(0), 0);
 assert.equal(homeProductCount({}), 4, 'a shop that never chose keeps 4');
 assert.equal(homeProductCount({ homeProductCount: 4 }), 4);
 ok('"all" and every number 0-12 are accepted; other values fall back to 4; unset keeps 4');
+
+// update 73: the list follows the number of products the shop has
+assert.deepEqual(homeCountChoices(5), [0, 1, 2, 3, 4, 5, ALL_HOME_PRODUCTS]);
+assert.deepEqual(homeCountChoices(1), [0, 1, ALL_HOME_PRODUCTS]);
+assert.deepEqual(homeCountChoices(0), [0, 1, ALL_HOME_PRODUCTS], 'an empty shop still gets a sensible list');
+assert.equal(homeCountChoices(30).length, 32);
+assert.ok(homeCountChoices(3, 8).includes(8), 'an earlier choice above the product count is kept in the list');
+assert.ok(!homeCountChoices(3, 2).includes(8));
+ok('the dropdown goes up to the number of products the shop has (plus All), and keeps an earlier higher choice');
 
 const products = Array.from({ length: 30 }, (_, i) => ({ id: 'p' + i, name: { en: 'P' + i }, price: 100, stock: 5, isActive: true }));
 assert.equal(featuredProducts(products, ALL_HOME_PRODUCTS).length, 30);

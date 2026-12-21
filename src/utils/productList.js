@@ -9,9 +9,18 @@ export const FEATURED_COUNT = 4;
 // Update 57: the shop chooses how many products the home page shows (Admin > Settings > Banner).
 // 0 = none (only a "Shop all products" button), 1 to 12, or ALL_HOME_PRODUCTS (update 72: every product, no "View all" button);
 // a shop that never chose gets 4 (as before).
-export const MAX_HOME_COUNT = 12;
+export const MAX_HOME_COUNT = 100; // update 73: the choice follows the number of products the shop has (up to 100)
 export const ALL_HOME_PRODUCTS = 999; // stored as this number = "all products"
-export const HOME_COUNT_CHOICES = [...Array.from({ length: MAX_HOME_COUNT + 1 }, (_, i) => i), ALL_HOME_PRODUCTS];
+
+// The choices of the dropdown: None, 1 ... (number of products the shop has), All products.
+// A number saved earlier that is above the product count (products were deleted since) stays in the list so it is never lost.
+export function homeCountChoices(productCount, current = null) {
+  const have = Math.max(1, Math.min(MAX_HOME_COUNT, Math.floor(Number(productCount) || 0)));
+  const cur = Number(current);
+  const top = Number.isInteger(cur) && cur > have && cur <= MAX_HOME_COUNT ? cur : have;
+  return [...Array.from({ length: top + 1 }, (_, i) => i), ALL_HOME_PRODUCTS];
+}
+export const HOME_COUNT_CHOICES = homeCountChoices(12);
 export function cleanHomeCount(value) {
   if (value === '' || value === null || value === undefined) return FEATURED_COUNT;
   const n = Number(value);

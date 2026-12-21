@@ -10,7 +10,7 @@ import ImageField from '../../components/admin/ImageField';
 import AppearanceFields from '../../components/admin/AppearanceFields';
 import ContactFields from '../../components/admin/ContactFields';
 import { DEFAULT_ACCENT, DEFAULT_FONT, DEFAULT_RADIUS } from '../../utils/theme';
-import { homeProductCount, HOME_COUNT_CHOICES, ALL_HOME_PRODUCTS } from '../../utils/productList';
+import { homeProductCount, homeCountChoices, ALL_HOME_PRODUCTS } from '../../utils/productList';
 import { MAX_ANNOUNCEMENTS, MAX_HIGHLIGHTS, MAX_PAGE_CHARS, POLICY_PAGES } from '../../utils/storefront';
 import {
   slideToForm,
@@ -836,7 +836,7 @@ export default function Settings() {
               className={inputClass + ' sm:max-w-xs'}
               aria-label={t('settingsPage.homeProductsTitle')}
             >
-              {HOME_COUNT_CHOICES.map((c) => (
+              {homeCountChoices(products.filter((p) => p.isActive !== false).length, homeProducts).map((c) => (
                 <option key={c} value={String(c)}>
                   {c === 0
                     ? t('settingsPage.homeProductsNone')
