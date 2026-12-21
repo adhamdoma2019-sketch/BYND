@@ -7,12 +7,15 @@ import { productStatus } from './storefront.js';
 export const FEATURED_COUNT = 4;
 
 // Update 57: the shop chooses how many products the home page shows (Admin > Settings > Banner).
-// 0 = none (only a "Shop all products" button), otherwise 2 / 4 / 6 / 8; a shop that never chose gets 4 (as before).
-export const HOME_COUNT_CHOICES = [0, 2, 4, 6, 8];
+// 0 = none (only a "Shop all products" button), 1 to 12, or ALL_HOME_PRODUCTS (update 72: every product, no "View all" button);
+// a shop that never chose gets 4 (as before).
 export const MAX_HOME_COUNT = 12;
+export const ALL_HOME_PRODUCTS = 999; // stored as this number = "all products"
+export const HOME_COUNT_CHOICES = [...Array.from({ length: MAX_HOME_COUNT + 1 }, (_, i) => i), ALL_HOME_PRODUCTS];
 export function cleanHomeCount(value) {
   if (value === '' || value === null || value === undefined) return FEATURED_COUNT;
   const n = Number(value);
+  if (n === ALL_HOME_PRODUCTS) return n;
   return Number.isInteger(n) && n >= 0 && n <= MAX_HOME_COUNT ? n : FEATURED_COUNT;
 }
 export function homeProductCount(tenant) {

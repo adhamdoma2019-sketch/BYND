@@ -10,7 +10,7 @@ import ImageField from '../../components/admin/ImageField';
 import AppearanceFields from '../../components/admin/AppearanceFields';
 import ContactFields from '../../components/admin/ContactFields';
 import { DEFAULT_ACCENT, DEFAULT_FONT, DEFAULT_RADIUS } from '../../utils/theme';
-import { homeProductCount, HOME_COUNT_CHOICES } from '../../utils/productList';
+import { homeProductCount, HOME_COUNT_CHOICES, ALL_HOME_PRODUCTS } from '../../utils/productList';
 import { MAX_ANNOUNCEMENTS, MAX_HIGHLIGHTS, MAX_PAGE_CHARS, POLICY_PAGES } from '../../utils/storefront';
 import {
   slideToForm,
@@ -838,7 +838,13 @@ export default function Settings() {
             >
               {HOME_COUNT_CHOICES.map((c) => (
                 <option key={c} value={String(c)}>
-                  {c === 0 ? t('settingsPage.homeProductsNone') : t('settingsPage.homeProductsOption', { n: c })}
+                  {c === 0
+                    ? t('settingsPage.homeProductsNone')
+                    : c === ALL_HOME_PRODUCTS
+                      ? t('settingsPage.homeProductsAll')
+                      : c === 1
+                        ? t('settingsPage.homeProductsOne')
+                        : t('settingsPage.homeProductsOption', { n: c })}
                 </option>
               ))}
             </select>

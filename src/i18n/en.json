@@ -596,6 +596,8 @@
     "homeProductsHelp": "How many products the home page shows. The rest are always on the Products page, one tap away. Choose \"None\" if you want the home page to be only about your brand.",
     "homeProductsNone": "None: only a \"Shop all products\" button",
     "homeProductsOption": "{{n}} products",
+    "homeProductsOne": "1 product",
+    "homeProductsAll": "All products (no \"View all\" button needed)",
     "headLinesHelp": "Press Enter where you want the line to end. The shop shows your lines exactly as you type them."
   },
   "errors": {

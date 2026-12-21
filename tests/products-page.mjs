@@ -155,7 +155,7 @@ assert.ok(/if \(homeCount === 0\) \{\n\s+setProducts\(\[\]\);\n\s+setProductsSta
 assert.ok(/homeCount === 0 \? productsPage : '#products'/.test(home), 'the banner button goes to the Products page when the home page shows none');
 ok('with NONE the home page skips loading the products and the banner button opens the Products page');
 const { homeProductCount, cleanHomeCount, HOME_COUNT_CHOICES, MAX_HOME_COUNT } = await import('../src/utils/productList.js');
-assert.deepEqual(HOME_COUNT_CHOICES, [0, 2, 4, 6, 8]);
+assert.deepEqual(HOME_COUNT_CHOICES, [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 999]); // update 72: every number 0-12 + all products
 assert.equal(homeProductCount({}), 4); assert.equal(homeProductCount(null), 4); assert.equal(homeProductCount({ homeProductCount: 0 }), 0);
 assert.equal(homeProductCount({ homeProductCount: '6' }), 6); assert.equal(cleanHomeCount(-1), 4); assert.equal(cleanHomeCount(2.5), 4); assert.equal(cleanHomeCount(MAX_HOME_COUNT + 1), 4); assert.equal(cleanHomeCount(MAX_HOME_COUNT), MAX_HOME_COUNT);
 ok('the setting is cleaned: whole numbers 0-12, anything else = 4');
