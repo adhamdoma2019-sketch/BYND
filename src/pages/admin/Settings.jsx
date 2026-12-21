@@ -40,6 +40,7 @@ import {
 } from '../../utils/constants';
 import {
   CHECKOUT_FIELDS,
+  NEVER_REQUIRED,
   resolveFieldSettings,
   CUSTOM_FIELD_TYPES,
   MAX_CUSTOM_FIELDS,
@@ -1020,6 +1021,8 @@ export default function Settings() {
                       <td className="px-4 py-2 text-center">
                         {f.locked ? (
                           <span className="text-xs text-ink-faint">{t('settingsPage.always')}</span>
+                        ) : NEVER_REQUIRED.includes(f.key) ? (
+                          <span className="text-xs text-ink-faint" data-never-required>{t('settingsPage.never')}</span>
                         ) : (
                           <input
                             type="checkbox"

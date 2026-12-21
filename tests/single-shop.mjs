@@ -50,12 +50,12 @@ const bundle = async (single) => {
 };
 const single = await bundle(true); const multi = await bundle(false);
 const shown = (m, url) => m.draw(url).replace(/<[^>]+>/g, '');
-// (a page that is loaded only when opened, like Track, draws the "…" waiting mark on the server; a wrong address draws nothing)
+// (a page that is loaded only when opened, like Track, draws the "…" waiting mark on the server)
 for (const [url, page] of [['/', 'StorefrontHome'], ['/products', 'ProductsPage'], ['/product/p1', 'ProductPage'], ['/checkout', 'Checkout'], ['/thank-you', 'OrderConfirmation'], ['/page/about', 'PolicyPage']]) {
   const html = shown(single, url);
   assert.ok(html.includes('[StorefrontLayout]') && html.includes(`[${page}]`), `single mode ${url}: ${html.slice(0, 120)}`);
 }
-assert.equal(shown(single, '/track'), '…', 'single mode /track is a real page'); assert.equal(shown(single, '/nonsense/page'), '', 'a wrong address is not a page');
+assert.equal(shown(single, '/track'), '…', 'single mode /track is a real page'); assert.equal(shown(single, '/nonsense/page'), '[StorefrontLayout][NotFoundPage]', 'a wrong address shows the shop\'s "page not found" (update 71)');
 ok('single-shop mode: /, /products, /product/<id>, /checkout, /thank-you, /page/<id>, /track all open the right page');
 assert.equal(shown(single, '/admin/login'), '…'); assert.equal(shown(single, '/admin'), '[ProtectedRoute]'); assert.equal(shown(single, '/admin/orders'), '[ProtectedRoute]'); assert.ok(!shown(single, '/admin').includes('Storefront'));
 ok('single-shop mode: the admin addresses are untouched');

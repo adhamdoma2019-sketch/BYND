@@ -24,7 +24,7 @@ export default function PolicyPage() {
   const body = policyBody(tenant, pageId, language);
   const title = body ? t(`policies.${pageId}`) : '';
   const shopName = tenant.name?.[language] || tenant.name?.en || tenant.slug;
-  usePageMeta(title ? `${title} — ${shopName}` : undefined, undefined);
+  usePageMeta(`${title || t('storefront.notFoundTitle')} — ${shopName}`, undefined);
 
   return (
     <div className="min-h-screen">

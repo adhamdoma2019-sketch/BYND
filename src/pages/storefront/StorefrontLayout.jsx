@@ -1,4 +1,5 @@
 import { ShopSkeleton } from '../../components/storefront/PageSkeletons';
+import { usePageMeta } from '../../utils/usePageMeta';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, Link } from 'react-router-dom';
 import { useShopSlug } from '../../hooks/useShopSlug';
@@ -222,6 +223,8 @@ export default function StorefrontLayout() {
     () => ({ tenant: shownTenant, mode, toggleMode, preview, previewProduct: preview ? previewProduct : null }),
     [shownTenant, mode, toggleMode, preview, previewProduct]
   );
+
+  usePageMeta(status === 'not-found' ? t('storefront.shopNotFound') : undefined, undefined);
 
   if (status === 'loading') {
     return <ShopSkeleton label={t('common.loading')} />;

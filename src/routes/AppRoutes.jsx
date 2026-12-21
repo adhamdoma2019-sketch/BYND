@@ -9,6 +9,9 @@ import ProductPage from '../pages/storefront/ProductPage';
 import Checkout from '../pages/storefront/Checkout';
 import OrderConfirmation from '../pages/storefront/OrderConfirmation';
 import PolicyPage from '../pages/storefront/PolicyPage';
+import NotFoundPage from '../pages/storefront/NotFoundPage';
+import { useShopSlug } from '../hooks/useShopSlug';
+import { shopPath } from '../utils/shopPaths';
 import ProtectedRoute from './ProtectedRoute';
 
 // The admin screens are loaded only when someone opens them, so customers visiting
@@ -41,7 +44,15 @@ const shopRoutes = [
   <Route key="thanks" path="thank-you" element={<OrderConfirmation />} />,
   <Route key="page" path="page/:pageId" element={<PolicyPage />} />,
   <Route key="track" path="track" element={<TrackOrder />} />,
+  // The cart is a drawer, not a page: an old bookmark or a shared /cart link opens the shop instead of a blank screen.
+  <Route key="cart" path="cart" element={<CartLink />} />,
+  <Route key="notfound" path="*" element={<NotFoundPage />} />,
 ];
+
+function CartLink() {
+  const slug = useShopSlug();
+  return <Navigate to={shopPath(slug, '')} replace />;
+}
 
 // An old saved link /store/<shop>/... goes to the same page without /store/<shop> (single-shop mode only).
 function OldShopLink() {
