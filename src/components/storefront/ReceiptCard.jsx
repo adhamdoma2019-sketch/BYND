@@ -38,11 +38,12 @@ export default function ReceiptCard({ receipt, shopName = '', accent = '', track
     rows,
   });
   const button =
-    'rounded border border-ink/20 px-4 py-2 text-center text-sm font-medium hover:border-brass disabled:opacity-50';
+    'flex min-h-[48px] items-center justify-center rounded border-2 border-brass px-4 py-2 text-center text-sm font-semibold text-brass-dark hover:bg-brass/10 disabled:opacity-50';
 
   return (
     <section className="mt-6 w-full max-w-md text-start" data-receipt>
       <h2 className="text-center font-display text-lg font-semibold">{t('receipt.heading')}</h2>
+      <p className="mt-2 rounded border border-brass/30 bg-brass/10 px-3 py-2 text-center text-sm text-brass-dark" data-receipt-keep>{t('receipt.keepNote')}</p>
       <div className="mt-3 rounded-md border border-ink/10 bg-white p-4 text-sm text-ink" data-receipt-card>
         {rows.map((r, i) => {
           if (r.kind === 'title') return <p key={i} className="text-center font-display text-lg font-semibold">{r.text}</p>;

@@ -1,6 +1,7 @@
 import { lineAmount } from '../../utils/quantityPrices';
 import { wallPictures } from '../../utils/wallOrder';
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
+import { usePageMeta } from '../../utils/usePageMeta';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { createOrder, getQuote } from '../../firebase/orders.service';
@@ -113,6 +114,8 @@ export default function Checkout() {
       }).whatsapp
     : '';
   const showWhatsappLink = Boolean(whatsappLink);
+  // Tab title: "Checkout — <shop>" (before, the title of the product page stayed in the tab).
+  usePageMeta(`${t('checkout.title')} — ${shopName}`, undefined);
   const phoneBad = form.phone.trim() !== '' && !checkPhone(form.phone, countryCode).ok;
   const emailCheck = checkEmail(form.email);
   const emailBad = form.email.trim() !== '' && !emailCheck.ok;
@@ -311,6 +314,64 @@ export default function Checkout() {
   const shippingLabel = chosenPlace ? t('checkout.shippingTo', { place: chosenPlace }) : t('checkout.shipping');
   const shippingValue = feeUnknown ? '—' : shown.shippingFee === 0 ? t('checkout.free') : money(shown.shippingFee);
 
+  // Update 70: the governorate sits right above the street / area boxes, so the delivery fee and the total appear early.
+  const deliveryAnchor = ['area', 'street'].find((k) => visibleFields.some((f) => f.key === k)) || null;
+  const deliveryBlock = hasAreas && (
+          <div>
+            <label className="block text-sm text-ink-soft" htmlFor="zone">
+              {t(choices.governorates.length > 0 ? 'checkout.governorate' : 'checkout.deliveryArea')}{' '}
+              <span className="text-rust">*</span>
+            </label>
+            <select
+              id="zone"
+              value={governorate ? `g:${governorate}` : zoneId ? `z:${zoneId}` : ''}
+              onChange={(e) => {
+                const [kind, value] = String(e.target.value).split(':');
+                if (kind === 'g') {
+                  const found = choices.governorates.find((g) => g.key === value);
+                  setGovernorate(found ? found.key : '');
+                  setZoneId(found ? found.zoneId : '');
+                } else {
+                  setGovernorate('');
+                  setZoneId(value || '');
+                }
+              }}
+              className={inputClass}
+              data-delivery-select
+            >
+              <option value="">
+                {t(choices.governorates.length > 0 ? 'checkout.chooseGovernorate' : 'checkout.chooseArea')}
+              </option>
+              {choices.governorates.map((g) => (
+                <option key={g.key} value={`g:${g.key}`}>
+                  {t(`governorates.${g.key}`, { defaultValue: g.name[language] || g.name.en })}
+                </option>
+              ))}
+              {choices.otherZones.length > 0 &&
+                (choices.governorates.length > 0 ? (
+                  <optgroup label={t('checkout.otherAreas')}>
+                    {choices.otherZones.map((z) => (
+                      <option key={z.id} value={`z:${z.id}`}>
+                        {z.name?.[language] || z.name?.en}
+                      </option>
+                    ))}
+                  </optgroup>
+                ) : (
+                  choices.otherZones.map((z) => (
+                    <option key={z.id} value={`z:${z.id}`}>
+                      {z.name?.[language] || z.name?.en}
+                    </option>
+                  ))
+                ))}
+            </select>
+            {chosenZone && Number(chosenZone.freeAbove) > 0 && (
+              <p className="mt-1 text-xs text-ink-faint">
+                {t('checkout.freeAbove', { amount: money(chosenZone.freeAbove) })}
+              </p>
+            )}
+          </div>
+        );
+
   return (
     <div className="min-h-screen pb-28 md:pb-12">
     <CheckoutHeader slug={slug} />
@@ -394,7 +455,9 @@ export default function Checkout() {
             </>
           );
           return (
-            <div key={f.key}>
+            <Fragment key={f.key}>
+            {f.key === deliveryAnchor && deliveryBlock}
+            <div>
             <label className="block text-sm text-ink-soft">
               {label}
               {f.type === 'textarea' ? (
@@ -450,8 +513,10 @@ export default function Checkout() {
               </p>
             )}
             </div>
+            </Fragment>
           );
         })}
+        {!deliveryAnchor && deliveryBlock}
 
         {/* ----- the shop's own extra questions ----- */}
         {customFields.map((f) => {
@@ -517,63 +582,6 @@ export default function Checkout() {
             </label>
           );
         })}
-
-        {/* ----- where it goes: the governorate decides the delivery area and its price ----- */}
-        {hasAreas && (
-          <div>
-            <label className="block text-sm text-ink-soft" htmlFor="zone">
-              {t(choices.governorates.length > 0 ? 'checkout.governorate' : 'checkout.deliveryArea')}{' '}
-              <span className="text-rust">*</span>
-            </label>
-            <select
-              id="zone"
-              value={governorate ? `g:${governorate}` : zoneId ? `z:${zoneId}` : ''}
-              onChange={(e) => {
-                const [kind, value] = String(e.target.value).split(':');
-                if (kind === 'g') {
-                  const found = choices.governorates.find((g) => g.key === value);
-                  setGovernorate(found ? found.key : '');
-                  setZoneId(found ? found.zoneId : '');
-                } else {
-                  setGovernorate('');
-                  setZoneId(value || '');
-                }
-              }}
-              className={inputClass}
-              data-delivery-select
-            >
-              <option value="">
-                {t(choices.governorates.length > 0 ? 'checkout.chooseGovernorate' : 'checkout.chooseArea')}
-              </option>
-              {choices.governorates.map((g) => (
-                <option key={g.key} value={`g:${g.key}`}>
-                  {t(`governorates.${g.key}`, { defaultValue: g.name[language] || g.name.en })}
-                </option>
-              ))}
-              {choices.otherZones.length > 0 &&
-                (choices.governorates.length > 0 ? (
-                  <optgroup label={t('checkout.otherAreas')}>
-                    {choices.otherZones.map((z) => (
-                      <option key={z.id} value={`z:${z.id}`}>
-                        {z.name?.[language] || z.name?.en}
-                      </option>
-                    ))}
-                  </optgroup>
-                ) : (
-                  choices.otherZones.map((z) => (
-                    <option key={z.id} value={`z:${z.id}`}>
-                      {z.name?.[language] || z.name?.en}
-                    </option>
-                  ))
-                ))}
-            </select>
-            {chosenZone && Number(chosenZone.freeAbove) > 0 && (
-              <p className="mt-1 text-xs text-ink-faint">
-                {t('checkout.freeAbove', { amount: money(chosenZone.freeAbove) })}
-              </p>
-            )}
-          </div>
-        )}
 
         {/* ----- promo code (folded behind a link until the customer wants it) ----- */}
         {!promoOpen && !appliedCode && !promoInput && !quote?.promo ? (
@@ -679,11 +687,12 @@ export default function Checkout() {
 
         {/* Hidden trap: people never see or fill this; bots do. */}
         <div aria-hidden="true" className="absolute -start-[9999px] h-0 w-0 overflow-hidden opacity-0">
-          <label>
+          <label aria-hidden="true">
             Website
             <input
               type="text"
               name="website"
+              aria-hidden="true"
               tabIndex={-1}
               autoComplete="off"
               value={website}

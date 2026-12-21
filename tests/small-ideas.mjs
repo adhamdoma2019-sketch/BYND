@@ -32,7 +32,7 @@ assert.equal(inst.t('storefront.pkgLine', { n: 2, price: '500' }), 'أي قطع�
 assert.equal(inst.t('storefront.pkgLine', { n: 11, price: '500' }), 'أي 11 قطعة بسعر 500');
 assert.equal(inst.t('wall.pieces', { n: 7 }), '7 قطع'); assert.equal(inst.t('wall.pieces', { n: 19 }), '19 قطعة');
 assert.equal(inst.t('storefront.productCount', { n: 2 }), 'منتجين'); assert.equal(inst.t('storefront.productCount', { n: 12 }), '12 منتجًا');
-assert.equal(inst.t('storefront.pkgMore', { n: 2, pkg: 3, price: '500' }), 'أضف قطعتين أخرى لتكمل باقة جديدة من 3 قطع بسعر 500.');
+assert.equal(inst.t('storefront.pkgMore', { n: 2, pkg: 3, price: '500' }), 'أضف قطعتين أخريين لتكمل باقة جديدة من 3 قطع بسعر 500.');
 assert.equal(inst.t('errors.TOO_MANY', { max: 500 }), 'يمكنك طلب حتى 500 قطعة من المنتج الواحد.');
 ok('with the REAL translation library and the real ar.json: pieces / products read correctly for 2, 7, 11, 19, 500');
 assert.equal(inst.t('dash.lowStock', { n: 3 }), ar.dash.lowStock.replace('{{n}}', '3'));

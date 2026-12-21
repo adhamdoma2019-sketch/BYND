@@ -3,6 +3,7 @@ import { MAX_ORDER_QTY } from '../utils/constants';
 import { itemKey } from '../utils/productOptions';
 import { cleanPackage, cleanTiers, orderLimits, tierGroupOption } from '../utils/quantityPrices';
 import { lineAmount, priceCartLines } from '../utils/cartPricing';
+import { groupCartRows } from '../utils/wallGroups';
 
 // Older carts saved before options existed have no `key`; the product id works for them.
 export const keyOf = (item) => item.key || item.productId;
@@ -124,6 +125,8 @@ export function CartProvider({ slug, children }) {
 
   const subtotal = items.reduce((sum, i) => sum + lineAmount(i), 0);
   const itemCount = items.reduce((sum, i) => sum + i.quantity, 0);
+  // what the customer sees as separate entries in the cart (a planned wall counts as ONE)
+  const lineCount = groupCartRows(items).length;
 
   return (
     <CartContext.Provider
@@ -136,6 +139,7 @@ export function CartProvider({ slug, children }) {
         clearCart,
         subtotal,
         itemCount,
+        lineCount,
       }}
     >
       {children}

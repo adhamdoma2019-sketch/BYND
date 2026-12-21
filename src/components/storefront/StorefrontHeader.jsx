@@ -16,7 +16,7 @@ import { shopPath } from '../../utils/shopPaths';
 export default function StorefrontHeader({ tenant, onCartClick }) {
   const { t } = useTranslation();
   const { language } = useLanguage();
-  const { itemCount } = useCart();
+  const { itemCount, lineCount } = useCart();
   const { mode, toggleMode } = useStorefront();
   // The cart badge gives a small bump when something is added (never on the first paint).
   const lastCount = useRef(itemCount);
@@ -66,7 +66,7 @@ export default function StorefrontHeader({ tenant, onCartClick }) {
         {/* cart: a bag icon (the strongest button of the bar) with a count badge when it holds something */}
         <button
           onClick={onCartClick}
-          aria-label={itemCount > 0 ? `${t('nav.cart')} (${itemCount})` : t('nav.cart')}
+          aria-label={lineCount > 0 ? `${t('nav.cart')} (${lineCount})` : t('nav.cart')}
           title={t('nav.cart')}
           className="relative flex h-11 w-11 items-center justify-center rounded border border-ink bg-ink text-paper transition hover:border-brass hover:bg-brass hover:text-on-brass"
         >
@@ -74,9 +74,9 @@ export default function StorefrontHeader({ tenant, onCartClick }) {
             <path d="M6 7h12l1 13H5L6 7Z" />
             <path d="M9 7a3 3 0 0 1 6 0" />
           </svg>
-          {itemCount > 0 && (
+          {lineCount > 0 && (
             <span key={bump} className={'absolute -end-2 -top-2 flex h-5 min-w-[1.25rem] items-center justify-center rounded-full border-2 border-paper bg-brass px-1 text-[11px] font-semibold leading-none text-on-brass' + (bump > 0 ? ' badge-bump' : '')}>
-              {itemCount > 99 ? '99+' : itemCount}
+              {lineCount > 99 ? '99+' : lineCount}
             </span>
           )}
         </button>

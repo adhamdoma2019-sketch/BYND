@@ -74,7 +74,7 @@ assert.match(h, /<option value="" selected/); assert.doesNotMatch(h, /<option va
 ok('several areas: customer must choose (empty choice selected); switched-off areas are not offered');
 
 // 4. the hidden bot trap is there and hidden
-assert.match(h, /aria-hidden="true"[^>]*><label>Website<input[^>]*name="website"[^>]*tabindex="-1"/i);
+assert.match(h, /aria-hidden="true"[^>]*><label[^>]*>Website<input[^>]*name="website"[^>]*tabindex="-1"/i);
 ok('hidden trap field exists, out of sight and out of the tab order');
 
 // 5. made-to-order / preorder notice follows the product wording
@@ -204,5 +204,15 @@ assert.doesNotMatch(topCard(h).split('data-checkout-top-total')[0], /50/);
 h = draw([line()], shop({ shipping: { zones: [zone('z1', 50, { governorates: ['cairo'] })] } }), 'en', answer, false, 'z1|cairo');
 assert.match(topCard(h), /checkout\.shippingTo\{governorates\.cairo\}/, 'the governorate name is the place when a governorate is chosen');
 ok('update 67: no shipping row before an area is chosen; the hint asks for the governorate; an old answer for another area shows a dash, not a wrong fee');
+
+// Update 70: the delivery select sits ABOVE the area / street boxes (the fee and the total show early), drawn once
+h = draw([line()]);
+{
+  const sel = h.indexOf('data-delivery-select'); const area = h.indexOf('address-level3'); const street = h.indexOf('street-address');
+  assert.ok(sel > 0 && area > 0 && street > 0, 'select, area and street boxes are drawn');
+  assert.ok(sel < area && sel < street, 'the delivery select comes before the area and street boxes');
+  assert.equal(h.split('data-delivery-select').length - 1, 1, 'the delivery select is drawn once');
+}
+ok('update 70: the delivery select is above the area / street boxes (once)');
 
 console.log('ALL ' + n + ' CHECKOUT-PAGE CHECKS PASSED');

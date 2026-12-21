@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next';
 // It does not cover the page (the customer keeps shopping) and goes away by itself.
 // `trigger` is a number that changes on every add (0 = nothing added yet); `hidden` hides it
 // while the cart drawer is open.
-export default function AddedToast({ trigger, hidden = false, onView, seconds = 4 }) {
+export default function AddedToast({ trigger, hidden = false, onView, seconds = 8 }) {
   const { t } = useTranslation();
   const [visible, setVisible] = useState(false);
 

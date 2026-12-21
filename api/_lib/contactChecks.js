@@ -110,7 +110,8 @@ export function checkField(key, raw) {
   if (letters < (MIN_LETTERS[key] || 0)) return { ok: false, value };
   if (key === 'street' && value.length < 3) return { ok: false, value };
   if (['building', 'floor', 'apartment'].includes(key) && !/[\p{L}\p{N}]/u.test(value)) {
-    return { ok: false, value };
+    // a lone dash ("-") means "none": villas, ground floors, shops
+    return /^[-\u2013\u2014.\s]+$/u.test(value) && key !== 'building' ? { ok: true, value } : { ok: false, value };
   }
   return { ok: true, value };
 }

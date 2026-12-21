@@ -30,6 +30,8 @@ export function buildReceipt(order) {
       phone: text(c.phone, 40),
       email: text(c.email, 120),
       address: text(c.address, 300),
+      floor: text(c.floor, 20),
+      apartment: text(c.apartment, 20),
     },
     items: (Array.isArray(order?.items) ? order.items : []).map((i) => ({
       name: bi(i?.name),

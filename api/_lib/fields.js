@@ -45,6 +45,8 @@ export const DEFAULT_FIELD_SETTINGS = {
 
 // Name and phone can never be switched off: we can't deliver without them.
 const LOCKED = ['name', 'phone'];
+// Floor and apartment are never compulsory (villas, ground floors, shops have neither).
+const NEVER_REQUIRED = ['floor', 'apartment'];
 
 export function resolveFieldSettings(saved, version) {
   const result = {};
@@ -56,7 +58,7 @@ export function resolveFieldSettings(saved, version) {
     const required = typeof mine.required === 'boolean' ? mine.required : base.required;
     result[key] = LOCKED.includes(key)
       ? { show: true, required: true }
-      : { show, required: show && required };
+      : { show, required: show && required && !NEVER_REQUIRED.includes(key) };
   }
   return result;
 }

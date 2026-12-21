@@ -29,6 +29,8 @@ export const CHECKOUT_FIELDS = [
   { key: 'notes', type: 'textarea' },
 ];
 
+export const NEVER_REQUIRED = ['floor', 'apartment'];
+
 export const DEFAULT_FIELD_SETTINGS = {
   name: { show: true, required: true },
   phone: { show: true, required: true },
@@ -56,7 +58,8 @@ export function resolveFieldSettings(saved, version) {
     const mine = (stale && key === 'city' ? {} : saved?.[key]) || {};
     const show = typeof mine.show === 'boolean' ? mine.show : base.show;
     const required = typeof mine.required === 'boolean' ? mine.required : base.required;
-    result[key] = locked ? { show: true, required: true } : { show, required: show && required };
+    // Floor and apartment are never compulsory (villas, ground floors, shops have neither).
+    result[key] = locked ? { show: true, required: true } : { show, required: show && required && !NEVER_REQUIRED.includes(key) };
   }
   return result;
 }

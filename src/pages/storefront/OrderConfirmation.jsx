@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+import { usePageMeta } from '../../utils/usePageMeta';
 import { useLocation, useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../context/LanguageContext';
@@ -28,6 +29,7 @@ export default function OrderConfirmation() {
   );
   const accent = /^#[0-9a-fA-F]{6}$/.test(tenant?.theme?.accent || '') ? tenant.theme.accent : '';
   const shopName = tenant?.name?.[language] || tenant?.name?.en || '';
+  usePageMeta(`${t('checkout.orderPlacedTitle')} — ${shopName}`, undefined);
   const trackUrl = typeof window !== 'undefined' ? `${window.location.origin}${shopPath(slug, '/track')}` : '';
   // The receipt already shows the order number and the total: show them above it only when there is no receipt.
   const hasReceipt = Boolean(state?.receipt);

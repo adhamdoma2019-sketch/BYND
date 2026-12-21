@@ -116,6 +116,7 @@
     "placeOrder": "Place order",
     "placingOrder": "Placing your order...",
     "orderPlaced": "Order placed!",
+    "orderPlacedTitle": "Order placed",
     "orderPlacedBody": "We've received your order and will contact you shortly to confirm delivery.",
     "orderNumber": "Order number",
     "preorderPlacedBody": "This is a preorder. We'll contact you to confirm the shipping date.",
@@ -1223,6 +1224,7 @@
     "preparing": "Preparing…",
     "saveFailed": "We couldn't create the file on this device. Please take a screenshot of the receipt instead.",
     "emailHint": "The email button opens your own email app with the receipt already typed in. We do not send emails.",
+    "keepNote": "We do not send a message automatically yet. Please save your receipt now (picture or PDF), or email it to yourself. You can always follow your order with the order number and your phone.",
     "preorder": "Preorder"
   },
   "menu": {

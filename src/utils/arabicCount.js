@@ -26,7 +26,7 @@ export function fixArabicCounts(text) {
     const noun = word.startsWith('قطع') ? 'pieces' : 'products';
     if (plus) return `${num}+ ${Number(num) <= 10 ? WORDS[noun].few : WORDS[noun].many}`;
     return arabicCount(Number(num), noun);
-  });
+  }).replace(/(قطعتين|منتجين)\s+أخرى/g, '$1 أخريين');
 }
 
 export const ARABIC_COUNT_KEYS = [

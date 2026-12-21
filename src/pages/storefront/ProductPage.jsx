@@ -786,6 +786,14 @@ export default function ProductPage() {
             >
               {buttonLabel}
             </button>
+            {added > 0 && (
+              <p className="mt-3 flex items-center justify-between gap-3 rounded border border-sage-dark/30 bg-sage-dark/10 px-3 py-1 text-sm font-medium" role="status" data-in-cart-note>
+                <span>✓ {t('storefront.addedToCart')}</span>
+                <button type="button" onClick={() => setCartOpen(true)} className="min-h-[44px] shrink-0 px-2 font-semibold text-brass-dark hover:underline">
+                  {t('storefront.viewCart')}
+                </button>
+              </p>
+            )}
 
             <TrustStrip tenant={tenant} />
           </div>
@@ -833,7 +841,9 @@ export default function ProductPage() {
           <div className="mx-auto flex max-w-5xl items-center gap-3">
             <div className="min-w-0">
               <p className="truncate text-xs text-ink-soft">{name}</p>
-              <p className="text-lg font-semibold">{formatPrice(pkg || (mixOn && qty > 0) ? wallTotal : unitPrice, language)}</p>
+              <p className="text-lg font-semibold">{mixOn && qty === 0
+                  ? t('storefront.priceFrom', { price: formatPrice(unitPrice, language) })
+                  : formatPrice(pkg || (mixOn && qty > 0) ? wallTotal : unitPrice, language)}</p>
             </div>
             <button
               type="button"

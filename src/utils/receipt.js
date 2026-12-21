@@ -35,6 +35,8 @@ export function receiptModel(receipt, { language = 'en', shopName = '', t, track
   if (c.name) rows.push({ kind: 'pair', label: t('checkoutFields.name'), value: c.name });
   if (c.phone) rows.push({ kind: 'pair', label: t('checkoutFields.phone'), value: c.phone });
   if (c.address) rows.push({ kind: 'pair', label: t('checkout.address'), value: c.address });
+  if (c.floor && !/^[-\u2013\u2014.\s]+$/.test(c.floor)) rows.push({ kind: 'pair', label: t('checkoutFields.floor'), value: c.floor });
+  if (c.apartment && !/^[-\u2013\u2014.\s]+$/.test(c.apartment)) rows.push({ kind: 'pair', label: t('checkoutFields.apartment'), value: c.apartment });
   rows.push({ kind: 'rule' });
   for (const i of receipt.items || []) {
     rows.push({
