@@ -104,4 +104,7 @@ export function pickWidth(widths, cssWidth) {
 
 export const HERO_WIDTHS = [640, 960, 1400, 1800];
 export const CARD_WIDTHS = [400, 700, 1000];
+// Update 75: the small pictures of the admin product list (a card is at most ~420 px wide, 160 px high)
+export const ADMIN_CARD_WIDTHS = [320, 640];
+export const ADMIN_CARD_SIZES = '(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw';
 export const GALLERY_WIDTHS = [500, 800, 1000];

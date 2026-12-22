@@ -6,7 +6,7 @@ import AdminTopBar from '../../components/admin/AdminTopBar';
 import LoadError from '../../components/admin/LoadError';
 import ImageField from '../../components/admin/ImageField';
 import VideoField from '../../components/admin/VideoField';
-import { MAX_VIDEO_MB } from '../../utils/images';
+import { MAX_VIDEO_MB, optimizedImage, imageSrcSet, ADMIN_CARD_WIDTHS, ADMIN_CARD_SIZES } from '../../utils/images';
 import { useAudit } from '../../hooks/useAudit';
 import { downloadFile } from '../../utils/csv';
 import { productsToCsv } from '../../utils/exports';
@@ -1061,16 +1061,24 @@ export default function Products() {
         </p>
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((p) => (
+          {products.map((p, index) => (
             <div
               key={p.id}
               className="rounded-md border border-ink/10 bg-white p-4"
             >
               {p.imageUrl ? (
+                // Update 75: the same resized, compressed copy the shop uses (about 12 KB, not the 100 KB original);
+                // the first row loads at once, cards further down load when the page reaches them (the grey box keeps
+                // the size, so nothing jumps).
                 <img
-                  src={p.imageUrl}
+                  src={optimizedImage(p.imageUrl, ADMIN_CARD_WIDTHS[1])}
+                  srcSet={imageSrcSet(p.imageUrl, ADMIN_CARD_WIDTHS)}
+                  sizes={ADMIN_CARD_SIZES}
                   alt={p.name?.[language] || p.name?.en}
-                  className="mb-3 h-40 w-full rounded object-cover"
+                  loading={index < 6 ? 'eager' : 'lazy'}
+                  decoding="async"
+                  className="mb-3 h-40 w-full rounded bg-paper-dim object-cover"
+                  data-admin-card-image
                 />
               ) : (
                 <div className="mb-3 flex h-40 w-full items-center justify-center rounded bg-paper-dim text-sm text-ink-faint">
