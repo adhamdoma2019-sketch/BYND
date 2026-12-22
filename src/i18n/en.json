@@ -176,6 +176,27 @@
     "backToDashboard": "← Dashboard",
     "shopMissing": "Your shop could not be found. Ask the shop owner to check the \"tenants\" and \"users\" records in Firebase."
   },
+  "orderCounter": {
+    "title": "Order numbers",
+    "help": "Orders are numbered one after another. After you have deleted your test orders you can start the numbering again from a number you choose. This only changes the NEXT order number: it never changes an existing order.",
+    "next": "The next order will be {{label}}",
+    "highest": "Highest order number saved now: {{n}} ({{count}} orders)",
+    "noOrders": "No orders are saved now.",
+    "startLabel": "Start numbering at",
+    "reset": "Reset order numbers",
+    "confirm": "The next order will be {{label}}. Do this only when your test orders are already deleted. Continue?",
+    "confirmYes": "Yes, reset",
+    "done": "Done. The next order will be {{label}}.",
+    "loadFailed": "Could not load the order numbers.",
+    "err": {
+      "NUMBER_IN_USE": "Orders numbered {{n}} or higher still exist. Delete your test orders first (Firebase > Firestore Database > orders), then try again.",
+      "BAD_NUMBER": "Type a whole number from 1 to 999999.",
+      "FORBIDDEN": "Only the owner can do this.",
+      "AUTH": "Please sign in again.",
+      "BUSY": "An order was just placed. Please try again.",
+      "SERVER": "Something went wrong. Please try again."
+    }
+  },
   "common": {
     "loading": "Loading...",
     "save": "Save",
@@ -360,6 +381,10 @@
     "categoryHelp": "Optional, for example \"Medal displays\" or \"Plates\". When your shop has two or more categories, customers get filter buttons on the Products page.",
     "featuredCheck": "Featured: show this product first on the home page",
     "featuredHelp": "Featured products come first on the home page (sold-out ones never do). The home page still shows only as many products as you chose in Settings > Banner.",
+    "homeOrderLabel": "Home page order number (optional)",
+    "homeOrderHelp": "Small numbers come first (1 = first). Featured products always come before the others, and inside each group the numbers decide. Products without a number follow in your list order. Leave empty for no number.",
+    "homeOrderBadge": "Home #{{n}}",
+    "featuredBadge": "Featured",
     "colourQuantitiesCheck": "Colour quantities: the customer chooses a quantity for each colour",
     "colourQuantitiesHelp": "On the product page every colour of the first colour list in Options gets its own - / + counter, and one button adds them all (for example 2 black + 3 blue). Use it instead of the wall designer: ticking one switches the other off."
   },

@@ -45,11 +45,25 @@ export function displayOrder(products) {
 // Home page: the first FEATURED_COUNT products of the display order.
 // The home page picks: the products the shop ticked as "featured" first (if they can be bought), then the
 // others in the shop's order, sold-out ones last. Nothing ticked = the first ones, as before.
+// Update 74: each product can carry a small "home order number" (1 = first). Inside a group the numbered products
+// come first, smallest number first; products without a number follow in the shop's own list order (a stable sort).
+export function homeOrderOf(product) {
+  const n = Number(product?.homeOrder);
+  return Number.isInteger(n) && n >= 1 && n <= 999 ? n : 0;
+}
+export function byHomeOrder(products) {
+  const list = Array.isArray(products) ? products.filter(Boolean) : [];
+  const numbered = list.filter((p) => homeOrderOf(p) > 0).sort((a, b) => homeOrderOf(a) - homeOrderOf(b));
+  const plain = list.filter((p) => homeOrderOf(p) === 0);
+  return [...numbered, ...plain];
+}
 export function featuredProducts(products, count = FEATURED_COUNT) {
   const list = Array.isArray(products) ? products.filter(Boolean) : [];
-  const ticked = list.filter((p) => p.featured === true && productStatus(p) !== 'soldOut');
-  const rest = list.filter((p) => !(p.featured === true && productStatus(p) !== 'soldOut'));
-  return [...ticked, ...displayOrder(rest)].slice(0, count);
+  const isTicked = (p) => p.featured === true && productStatus(p) !== 'soldOut';
+  const ticked = byHomeOrder(list.filter(isTicked));
+  const rest = list.filter((p) => !isTicked(p));
+  // the rest: numbered first, then the others, sold-out ones always last
+  return [...ticked, ...displayOrder(byHomeOrder(rest))].slice(0, count);
 }
 
 // ----- categories (update 59): the shop writes a category on each product; the Products page shows

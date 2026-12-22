@@ -7,6 +7,7 @@ import StorefrontHeader from '../../components/storefront/StorefrontHeader';
 import StorefrontFooter from '../../components/storefront/StorefrontFooter';
 import CartDrawer from '../../components/storefront/CartDrawer';
 import { usePageMeta } from '../../utils/usePageMeta';
+import NotFoundPage from './NotFoundPage';
 import { policyBody } from '../../utils/storefront';
 import { shopPath } from '../../utils/shopPaths';
 import { useShopSlug } from '../../hooks/useShopSlug';
@@ -24,7 +25,10 @@ export default function PolicyPage() {
   const body = policyBody(tenant, pageId, language);
   const title = body ? t(`policies.${pageId}`) : '';
   const shopName = tenant.name?.[language] || tenant.name?.en || tenant.slug;
-  usePageMeta(`${title || t('storefront.notFoundTitle')} — ${shopName}`, undefined);
+  usePageMeta(title ? `${title} — ${shopName}` : undefined, undefined);
+
+  // an unknown or unwritten text page is the same "Page not found" page as any other unknown address
+  if (!body) return <NotFoundPage />;
 
   return (
     <div className="min-h-screen">
@@ -35,14 +39,8 @@ export default function PolicyPage() {
           {t('storefront.backToShop')}
         </Link>
 
-        {body ? (
-          <>
-            <h1 className="font-display mt-6 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
-            <div className="mt-6 whitespace-pre-line leading-relaxed text-ink-soft">{body}</div>
-          </>
-        ) : (
-          <p className="mt-10 text-ink-soft">{t('storefront.pageNotFound')}</p>
-        )}
+        <h1 className="font-display mt-6 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+        <div className="mt-6 whitespace-pre-line leading-relaxed text-ink-soft">{body}</div>
       </main>
 
       <StorefrontFooter tenant={tenant} />

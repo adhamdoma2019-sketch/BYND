@@ -20,7 +20,7 @@ ok('/cart goes to the shop (single-shop and /store/<shop> modes share the same l
 const nf = read('src/pages/storefront/NotFoundPage.jsx');
 assert.match(nf, /usePageMeta\(`\$\{t\('storefront\.notFoundTitle'\)\} — \$\{shopName\}`/);
 assert.match(nf, /StorefrontHeader/); assert.match(nf, /shopPath\(slug, ''\)/);
-assert.match(read('src/pages/storefront/PolicyPage.jsx'), /usePageMeta\(`\$\{title \|\| t\('storefront\.notFoundTitle'\)\} — \$\{shopName\}`/);
+assert.match(read('src/pages/storefront/PolicyPage.jsx'), /if \(!body\) return <NotFoundPage \/>;/); // update 74: the same page as any unknown address
 assert.match(read('src/pages/storefront/StorefrontLayout.jsx'), /usePageMeta\(status === 'not-found'/);
 assert.equal(en.storefront.notFoundTitle, 'Page not found'); assert.ok(ar.storefront.notFoundTitle);
 ok('not-found pages set the tab title "Page not found — <shop>" (unknown address, unknown text page, unknown shop)');

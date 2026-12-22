@@ -82,6 +82,11 @@ export function productFields(data) {
       ar: String(data.categoryAr || '').trim().slice(0, 40) || String(data.categoryEn || '').trim().slice(0, 40),
     },
     featured: data.featured === true,
+    // Update 74: optional whole number 1-999 = the place on the home page (1 = first); 0 = no number
+    homeOrder: (() => {
+      const n = Number(String(data.homeOrder ?? '').trim());
+      return Number.isInteger(n) && n >= 1 && n <= 999 ? n : 0;
+    })(),
     // Step 10: an optional short video, shown FIRST in the photo strip (https links only).
     videoUrl: /^https:\/\//i.test(String(data.videoUrl || '').trim()) ? String(data.videoUrl).trim().slice(0, 500) : '',
     // More pictures of the product (shown as thumbnails on the product page).

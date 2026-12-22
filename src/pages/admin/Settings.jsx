@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import { useTenant } from '../../context/TenantContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { listProducts } from '../../firebase/products.service';
+import OrderCounterBox from '../../components/admin/OrderCounterBox';
 import { updateTenantSettings } from '../../firebase/tenants.service';
 import AdminTopBar from '../../components/admin/AdminTopBar';
 import LoadError from '../../components/admin/LoadError';
@@ -849,6 +850,7 @@ export default function Settings() {
               ))}
             </select>
           </div>
+        
         </section>
 
         {/* ---------- Shop content: highlights + text pages ---------- */}
@@ -1182,6 +1184,8 @@ export default function Settings() {
               {t('settingsPage.addField')}
             </button>
           )}
+          {/* Order numbers (update 74, owner only: this whole page is the owner's) */}
+          <OrderCounterBox />
         </section>
 
         {/* ---------- Shipping zones ---------- */}

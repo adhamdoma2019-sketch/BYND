@@ -59,6 +59,7 @@ const emptyForm = {
   categoryEn: '',
   categoryAr: '',
   featured: false,
+  homeOrder: '',
   isActive: true,
   isPreorder: false,
   backorder: false, // stock first, then made to order
@@ -187,6 +188,7 @@ export default function Products() {
       categoryEn: p.category?.en || '',
       categoryAr: p.category?.ar || '',
       featured: p.featured === true,
+      homeOrder: p.homeOrder > 0 ? String(p.homeOrder) : '',
       isActive: p.isActive,
       isPreorder: p.isPreorder === true,
       backorder: p.backorder === true,
@@ -944,6 +946,21 @@ export default function Products() {
               {t('products.featuredCheck')}
             </label>
             <p className="mt-1 text-xs text-ink-faint">{t('products.featuredHelp')}</p>
+            <label className="mt-3 block text-sm text-ink-soft">
+              {t('products.homeOrderLabel')}
+              <input
+                type="number"
+                min="1"
+                max="999"
+                step="1"
+                inputMode="numeric"
+                value={form.homeOrder}
+                onChange={(e) => setForm({ ...form, homeOrder: e.target.value })}
+                className="mt-1 block w-32 rounded border border-ink/15 bg-white px-3 py-2 text-ink outline-none focus-visible:border-brass"
+                data-home-order
+              />
+            </label>
+            <p className="mt-1 text-xs text-ink-faint">{t('products.homeOrderHelp')}</p>
           </div>
 
           <div className="col-span-full rounded border border-ink/10 bg-white p-3">
@@ -1094,6 +1111,12 @@ export default function Products() {
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-1">
+                  {(p.featured === true || p.homeOrder > 0) && (
+                    <span className="rounded bg-brass/15 px-2 py-0.5 text-xs text-brass-dark" data-home-order-badge>
+                      {p.featured === true ? '★ ' : ''}
+                      {p.homeOrder > 0 ? t('products.homeOrderBadge', { n: p.homeOrder }) : t('products.featuredBadge')}
+                    </span>
+                  )}
                   {!p.isActive && (
                     <span className="rounded bg-paper-dim px-2 py-0.5 text-xs text-ink-faint">
                       {t('products.hidden')}
