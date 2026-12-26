@@ -157,7 +157,7 @@ export default function ProductPage() {
   }, [relatedKey, tenant.id, preview, previewProduct?.view, productId]);
 
   usePageMeta(
-    name ? `${name} — ${shopName}` : undefined,
+    name ? `${name} — ${shopName}` : status === 'not-found' ? `${t('storefront.productNotFound')} — ${shopName}` : undefined,
     description ? description.slice(0, 155) : undefined
   );
 
@@ -681,6 +681,7 @@ export default function ProductPage() {
                     backorder={backorder}
                     total={mixTotal}
                     totalText={formatPrice(wallTotal, language)}
+                    addsToCart={productCountInCart(cartItems, product.id) > 0}
                     warning={
                       mixWarn
                         ? mixTotal <= 0

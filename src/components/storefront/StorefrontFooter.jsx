@@ -37,14 +37,14 @@ export default function StorefrontFooter({ tenant }) {
             {address && <p className="mt-2 max-w-xs text-sm text-ink-soft">{address}</p>}
           </div>
           {items.length > 0 && (
-            <nav aria-label={t('contact.title')} className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <nav aria-label={t('contact.title')} className="flex flex-wrap gap-x-6 gap-y-0 text-sm">
               {items.map((i) => (
                 <a
                   key={i.key}
                   href={i.href}
                   {...(i.href.startsWith('http') ? { target: '_blank', rel: 'noreferrer' } : {})}
                   dir={i.ltr ? 'ltr' : undefined}
-                  className="text-ink-soft transition hover:text-brass-dark"
+                  className="inline-flex min-h-[44px] items-center text-ink-soft transition hover:text-brass-dark"
                 >
                   {i.label}
                 </a>
@@ -58,7 +58,7 @@ export default function StorefrontFooter({ tenant }) {
         >
           <Link
             to={shopPath(tenant.slug, `/track`)}
-            className="text-ink-soft underline-offset-4 transition hover:text-brass-dark hover:underline"
+            className="inline-flex min-h-[44px] items-center text-ink-soft underline-offset-4 transition hover:text-brass-dark hover:underline"
           >
             {t('track.footerLink')}
           </Link>
@@ -66,7 +66,7 @@ export default function StorefrontFooter({ tenant }) {
             <Link
               key={id}
               to={shopPath(tenant.slug, `/page/${id}`)}
-              className="text-ink-soft underline-offset-4 transition hover:text-brass-dark hover:underline"
+              className="inline-flex min-h-[44px] items-center text-ink-soft underline-offset-4 transition hover:text-brass-dark hover:underline"
             >
               {t(`policies.${id}`)}
             </Link>

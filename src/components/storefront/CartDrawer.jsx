@@ -79,7 +79,12 @@ export default function CartDrawer({ onClose }) {
                     </p>
                     <OptionSummary labels={item.optionLabels} />
                     <p className="text-sm text-ink-soft">
-                      {item.packageSize > 0 ? formatPrice(lineAmount(item), language) : formatPrice(item.unitPrice, language)}
+                      {formatPrice(lineAmount(item), language)}
+                      {!(item.packageSize > 0) && item.quantity > 1 && (
+                        <span className="ms-2 text-xs text-ink-faint" data-line-each>
+                          ({formatPrice(item.unitPrice, language)} {t('storefront.each')})
+                        </span>
+                      )}
                       {item.packageSize > 0 && (
                         <span className="ms-2 rounded bg-sage/20 px-1.5 py-0.5 text-xs text-sage-dark">
                           {t('storefront.pkgApplied')}

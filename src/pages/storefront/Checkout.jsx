@@ -179,11 +179,14 @@ export default function Checkout() {
       return;
     }
     // Quick checks here; the server checks everything again.
-    for (const f of visibleFields) {
-      if (fieldSettings[f.key].required && !form[f.key].trim()) {
-        setError(t('errors.BAD_FIELD', { field: t(`checkoutFields.${f.key}`) }));
-        return;
-      }
+    const missing = visibleFields
+      .filter((f) => fieldSettings[f.key].required && !form[f.key].trim())
+      .map((f) => t(`checkoutFields.${f.key}`));
+    if (hasAreas && !zoneId) missing.push(t(choices.governorates.length > 0 ? 'checkout.governorate' : 'checkout.deliveryArea'));
+    if (missing.length > 0) {
+      // every empty compulsory box at once (before, only the first one was named)
+      setError(t('errors.BAD_FIELD', { field: missing.join(language === 'ar' ? '، ' : ', ') }));
+      return;
     }
     for (const f of visibleFields) {
       if (fieldBad(f.key)) {
@@ -589,8 +592,11 @@ export default function Checkout() {
           <div>
             <button
               type="button"
+              // keep the field the customer was typing in focused (a blur can show a message above this link and move it,
+              // which made the first tap on a phone get lost)
+              onMouseDown={(e) => e.preventDefault()}
               onClick={() => setPromoOpen(true)}
-              className="py-2 text-sm text-ink-soft underline"
+              className="inline-flex min-h-[44px] items-center text-sm text-ink-soft underline"
               data-promo-link
             >
               {t('checkout.promoLink')}

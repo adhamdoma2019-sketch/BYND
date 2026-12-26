@@ -125,7 +125,7 @@ export default function ProductGallery({ pictures, shown, onShow, name, texts, v
                   : t('storefront.galleryPhoto', { n: i - offset + 1, total: pictures.length })
               }
               onClick={() => go(i)}
-              className="flex h-11 w-7 items-center justify-center"
+              className="flex h-11 w-11 items-center justify-center"
             >
               <span
                 className={

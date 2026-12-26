@@ -30,6 +30,7 @@ export function buildReceipt(order) {
       phone: text(c.phone, 40),
       email: text(c.email, 120),
       address: text(c.address, 300),
+      governorate: c.governorate && typeof c.governorate === 'object' ? { en: text(c.governorate.en, 40), ar: text(c.governorate.ar, 40) } : null,
       floor: text(c.floor, 20),
       apartment: text(c.apartment, 20),
     },

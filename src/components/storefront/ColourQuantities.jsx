@@ -18,6 +18,7 @@ export default function ColourQuantities({
   backorder = false,
   total,
   totalText,
+  addsToCart = false,
   warning = '',
 }) {
   const { t } = useTranslation();
@@ -104,7 +105,7 @@ export default function ColourQuantities({
         <span className="text-ink-soft">
           {total > 0 ? t(total === 1 ? 'wall.piecesOne' : 'wall.pieces', { n: total }) : t('mix.empty')}
         </span>
-        {total > 0 && <span className="font-semibold">{t('mix.total', { price: totalText })}</span>}
+        {total > 0 && <span className="font-semibold">{t(addsToCart ? 'mix.adds' : 'mix.total', { price: totalText })}</span>}
       </div>
       {warning && (
         <p className="mt-2 text-sm text-rust" role="alert">

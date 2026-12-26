@@ -22,6 +22,15 @@ export function optionLine(o, language, t) {
 
 // The receipt as a list of rows. Row kinds: title, subtitle, rule, gap, pair {label,value}, item {name, amount, details[], tag},
 // total {label,value}, note {text}. `t` = the i18next function, `siteUrl` = where "Track my order" lives.
+// The one-line address is saved with the governorate in English (the courier reads it); on an Arabic receipt that one name
+// is shown in Arabic.
+export function receiptAddress(customer, language) {
+  const address = customer?.address || '';
+  const gov = customer?.governorate;
+  if (language === 'ar' && gov?.en && gov?.ar && address.includes(gov.en)) return address.replace(gov.en, gov.ar);
+  return address;
+}
+
 export function receiptModel(receipt, { language = 'en', shopName = '', t, trackUrl = '' }) {
   const money = (n) => formatPrice(n, language);
   const rows = [];
@@ -34,7 +43,7 @@ export function receiptModel(receipt, { language = 'en', shopName = '', t, track
   const c = receipt.customer || {};
   if (c.name) rows.push({ kind: 'pair', label: t('checkoutFields.name'), value: c.name });
   if (c.phone) rows.push({ kind: 'pair', label: t('checkoutFields.phone'), value: c.phone });
-  if (c.address) rows.push({ kind: 'pair', label: t('checkout.address'), value: c.address });
+  if (c.address) rows.push({ kind: 'pair', label: t('checkout.address'), value: receiptAddress(c, language) });
   if (c.floor && !/^[-\u2013\u2014.\s]+$/.test(c.floor)) rows.push({ kind: 'pair', label: t('checkoutFields.floor'), value: c.floor });
   if (c.apartment && !/^[-\u2013\u2014.\s]+$/.test(c.apartment)) rows.push({ kind: 'pair', label: t('checkoutFields.apartment'), value: c.apartment });
   rows.push({ kind: 'rule' });

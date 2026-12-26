@@ -1359,6 +1359,7 @@
     "hint": "Tap + on each colour you want. You can mix as many colours as you like, then add everything to the cart at once.",
     "empty": "Nothing chosen yet",
     "total": "Total: {{price}}",
+    "adds": "Adds {{price}} to your cart",
     "pickOne": "Please choose a quantity for at least one colour.",
     "add": "Add one {{name}}",
     "remove": "Remove one {{name}}",

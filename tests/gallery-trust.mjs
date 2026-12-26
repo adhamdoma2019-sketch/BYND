@@ -72,7 +72,7 @@ html = renderToString(React.createElement(Gallery, { pictures: pics, shown: pics
   texts: [{ id: 't', text: 'MY NAME', y: 50, size: 8, color: '#fff', bold: false }] }));
 assert.equal((html.match(/MY NAME/g) || []).length, 3);
 ok('gallery: the customer\'s typed words are drawn on every photo');
-assert.ok(/h-11 w-7/.test(html), 'each dot has a 44 px tall tap area');
+assert.ok(/h-11 w-11/.test(html), 'each dot has a 44 x 44 px tap area (update 77)');
 
 const Strip = await load('TrustStrip.jsx');
 const shop = { slug: 'bynd', name: { en: 'BYND' }, shipping: { zones: [{ id: 'c', price: 50 }] }, contact: { whatsapp: '01012345678' },
