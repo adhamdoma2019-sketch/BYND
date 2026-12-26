@@ -83,7 +83,7 @@ assert.match(home, /tracking-\[0\.08em\]/);
 assert.match(home, /language === 'ar' \? '' :/, 'no letter spacing in Arabic (the letters join)');
 const card = read('src/components/storefront/ProductCard.jsx');
 assert.match(card, /min-h-\[1\.25rem\][\s\S]{0,90}data-card-offer/);
-assert.match(card, /className="mt-auto rounded bg-ink/, 'the button sits at the bottom of every card');
+assert.match(card, /className="mt-auto min-h-\[44px\] rounded bg-ink/, 'the button sits at the bottom of every card');
 const floating = read('src/components/storefront/FloatingWhatsApp.jsx');
 assert.match(floating, /pathname\.includes\('\/product\/'\) \|\| pathname\.includes\('\/checkout'\)/);
 assert.match(floating, /crowdedOnPhone \? 'hidden md:flex ' : 'flex '/);

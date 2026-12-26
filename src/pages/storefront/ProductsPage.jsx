@@ -63,13 +63,13 @@ export default function ProductsPage() {
       <StorefrontHeader tenant={tenant} onCartClick={() => setCartOpen(true)} />
 
       <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
-        <Link to={shopPath(tenant.slug, ``)} className="text-sm text-brass-dark hover:underline">
+        <Link to={shopPath(tenant.slug, ``)} className="inline-flex min-h-[44px] items-center text-sm text-brass-dark hover:underline">
           {t('storefront.backToShop')}
         </Link>
 
         <div className="mt-6 flex flex-wrap items-end justify-between gap-4 border-b border-ink/10 pb-6">
           <div>
-            <h1 className="font-display text-3xl font-bold tracking-tight sm:text-5xl">
+            <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">
               {t('storefront.allProducts')}
             </h1>
             {state === 'ready' && products.length > 0 && (

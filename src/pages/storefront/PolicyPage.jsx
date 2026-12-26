@@ -34,13 +34,15 @@ export default function PolicyPage() {
     <div className="min-h-screen">
       <StorefrontHeader tenant={tenant} onCartClick={() => setCartOpen(true)} />
 
-      <main className="mx-auto max-w-3xl px-5 py-10 sm:px-8 sm:py-14">
-        <Link to={shopPath(slug, ``)} className="text-sm text-brass-dark hover:underline">
+      <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+        <Link to={shopPath(slug, ``)} className="inline-flex min-h-[44px] items-center text-sm text-brass-dark hover:underline">
           {t('storefront.backToShop')}
         </Link>
 
-        <h1 className="font-display mt-6 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
-        <div className="mt-6 whitespace-pre-line leading-relaxed text-ink-soft">{body}</div>
+        <div className="max-w-3xl">
+          <h1 className="font-display mt-6 text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
+          <div className="mt-6 whitespace-pre-line leading-relaxed text-ink-soft">{body}</div>
+        </div>
       </main>
 
       <StorefrontFooter tenant={tenant} />

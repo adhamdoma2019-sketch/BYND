@@ -171,7 +171,7 @@ export default function ProductPage() {
         <h1 className="font-display text-2xl font-semibold">
           {t('storefront.productNotFound')}
         </h1>
-        <Link to={shopPath(slug, ``)} className="mt-4 text-brass-dark hover:underline">
+        <Link to={shopPath(slug, ``)} className="mt-4 inline-flex min-h-[44px] items-center text-brass-dark hover:underline">
           {t('storefront.backToShop')}
         </Link>
       </div>
@@ -425,10 +425,10 @@ export default function ProductPage() {
     <div className="min-h-screen">
       <StorefrontHeader tenant={tenant} onCartClick={() => setCartOpen(true)} />
 
-      <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12 md:pb-12">
+      <main className="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12 md:pb-12">
         <Link
           to={shopPath(slug, ``)}
-          className="text-sm text-brass-dark hover:underline"
+          className="inline-flex min-h-[44px] items-center text-sm text-brass-dark hover:underline"
         >
           {t('storefront.backToShop')}
         </Link>
@@ -838,6 +838,8 @@ export default function ProductPage() {
           className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-paper px-4 pt-3 md:hidden"
           style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
         >
+          {/* a soft fade, so the page text runs under the bar instead of being cut by a hard edge */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 -top-6 h-6 bg-gradient-to-t from-paper to-transparent" data-buy-bar-fade />
           <div className="mx-auto flex max-w-5xl items-center gap-3">
             <div className="min-w-0">
               <p className="truncate text-xs text-ink-soft">{name}</p>

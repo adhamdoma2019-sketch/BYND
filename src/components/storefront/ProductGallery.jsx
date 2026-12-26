@@ -109,28 +109,6 @@ export default function ProductGallery({ pictures, shown, onShow, name, texts, v
             </div>
           ))}
         </div>
-        {total > 1 && (
-          <>
-            <button
-              type="button"
-              onClick={() => go(index - 1)}
-              disabled={index === 0}
-              aria-label={t('storefront.galleryPrev')}
-              className="absolute start-2 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-paper/80 text-ink shadow transition hover:bg-paper disabled:opacity-0 md:flex rtl:rotate-180"
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              onClick={() => go(index + 1)}
-              disabled={index === total - 1}
-              aria-label={t('storefront.galleryNext')}
-              className="absolute end-2 top-1/2 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-paper/80 text-ink shadow transition hover:bg-paper disabled:opacity-0 md:flex rtl:rotate-180"
-            >
-              ›
-            </button>
-          </>
-        )}
       </div>
 
       {total > 1 && (

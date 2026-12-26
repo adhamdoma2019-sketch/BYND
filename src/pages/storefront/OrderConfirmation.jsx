@@ -43,9 +43,9 @@ export default function OrderConfirmation() {
       <CheckoutHeader slug={slug} />
       <div className="flex flex-col items-center px-4 pb-16 pt-10 text-center">
         <h1 className="font-display text-2xl font-semibold">{t('checkout.orderPlaced')}</h1>
-        <p className="mt-3 max-w-sm text-ink-soft">{t('checkout.orderPlacedBody')}</p>
+        <p className="mt-3 max-w-md text-ink-soft">{t('checkout.orderPlacedBody')}</p>
         {state?.orderType === 'preorder' && (
-          <p className="mt-3 max-w-sm rounded border border-brass/30 bg-brass/10 px-3 py-2 text-sm text-brass-dark">
+          <p className="mt-3 max-w-md rounded border border-brass/30 bg-brass/10 px-3 py-2 text-sm text-brass-dark">
             {t(orderNote)}
           </p>
         )}

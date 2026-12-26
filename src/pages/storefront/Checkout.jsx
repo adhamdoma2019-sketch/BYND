@@ -30,7 +30,7 @@ import { contactLinks } from '../../utils/contact';
 import { useShopSlug } from '../../hooks/useShopSlug';
 
 const inputClass =
-  'mt-1 w-full rounded border border-ink/15 bg-white px-3 py-2 text-ink outline-none focus-visible:border-brass';
+  'mt-1 min-h-[44px] w-full rounded border border-ink/15 bg-white px-3 py-2 text-ink outline-none focus-visible:border-brass';
 
 // Turns a server error (code + data) into a message in the customer's language.
 function useErrorText() {
@@ -287,7 +287,7 @@ export default function Checkout() {
         <CheckoutHeader slug={slug} />
         <div className="flex flex-col items-center px-4 pt-24 text-center">
           <p className="text-ink-soft">{t('storefront.emptyCart')}</p>
-          <Link to={shopPath(slug, ``)} className="mt-4 text-brass-dark hover:underline">
+          <Link to={shopPath(slug, ``)} className="mt-4 inline-flex min-h-[44px] items-center text-brass-dark hover:underline">
             {t('storefront.backToShop')}
           </Link>
         </div>
@@ -375,7 +375,8 @@ export default function Checkout() {
   return (
     <div className="min-h-screen pb-28 md:pb-12">
     <CheckoutHeader slug={slug} />
-    <div className="mx-auto max-w-lg px-4 pt-6">
+    <div className="mx-auto max-w-6xl px-4 pt-6 sm:px-8">
+    <div className="max-w-lg">
       <h1 className="font-display text-2xl font-semibold">{t('checkout.title')}</h1>
 
       {/* ----- items ----- */}
@@ -428,7 +429,7 @@ export default function Checkout() {
           <span className={waitingForFee ? 'opacity-60' : undefined}>{money(shown.total)}</span>
         </div>
         {hasAreas && !chosenZone && (
-          <p className="mt-1 text-xs text-ink-faint" data-fee-hint>
+          <p className="mt-1 text-xs text-ink-soft" data-fee-hint>
             {t(choices.governorates.length > 0 ? 'checkout.chooseGovernorateForFee' : 'checkout.chooseAreaForFee')}
           </p>
         )}
@@ -621,7 +622,7 @@ export default function Checkout() {
                     applyPromo();
                   }
                 }}
-                className="w-full rounded border border-ink/15 bg-white px-3 py-2 uppercase text-ink outline-none focus-visible:border-brass"
+                className="min-h-[44px] w-full rounded border border-ink/15 bg-white px-3 py-2 uppercase text-ink outline-none focus-visible:border-brass"
               />
               <button
                 type="button"
@@ -728,6 +729,7 @@ export default function Checkout() {
           </p>
         )}
       </form>
+    </div>
     </div>
     </div>
   );

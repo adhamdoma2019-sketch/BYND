@@ -56,8 +56,8 @@ for (const f of shopFiles) {
   if (f !== 'components/storefront/ProductGallery.jsx') assert.ok(!/[←→]/.test(s), `${f}: a one-way arrow does not mirror in Arabic`);
 }
 ok('no shop screen has hard-coded English text, English screen-reader labels or one-way arrows (the gallery arrows are rotated for Arabic)');
-assert.ok(/rtl:rotate-180/.test(read('components/storefront/ProductGallery.jsx')));
-ok('the gallery arrows are mirrored for Arabic');
+assert.ok(!/galleryPrev|galleryNext/.test(read('components/storefront/ProductGallery.jsx')), 'update 76: the gallery arrows were removed (the dots stay)');
+ok('the gallery has no arrows any more (update 76), so there is nothing one-way to mirror');
 
 // 5. the cart close button and shop-not-found screen
 const cart = read('components/storefront/CartDrawer.jsx');

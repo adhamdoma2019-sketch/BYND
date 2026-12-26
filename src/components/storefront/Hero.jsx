@@ -163,7 +163,7 @@ export default function Hero({
                 {slide.subtext && (
                   <p className="mt-4 max-w-xl text-base text-[#e7e6e2] sm:text-lg">{slide.subtext}</p>
                 )}
-                {slide.ctaLabel && active && (
+                {slide.ctaLabel && slide.headline && active && (
                   <div className="mt-8">
                     {slide.to.startsWith('#') ? (
                       <a
@@ -236,7 +236,7 @@ export default function Hero({
                 onClick={() => goTo(i)}
                 aria-label={`${i + 1}`}
                 aria-current={i === current}
-                className="flex h-11 w-6 items-center justify-center"
+                className="flex h-11 w-11 items-center justify-center"
               >
                 <span
                   className={

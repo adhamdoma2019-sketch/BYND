@@ -27,7 +27,7 @@ assert.equal((co.match(/min-h-\[44px\]/g) || []).length, 2, 'logo link and Back 
 ok('checkout top bar: Back to shop and the logo are 44 px tall');
 
 const hero = read('components/storefront/Hero.jsx');
-assert.ok(/flex h-11 w-6 items-center justify-center/.test(hero));
+assert.ok(/flex h-11 w-11 items-center justify-center/.test(hero));
 ok('hero dots have a 44 px tap area (the visible dot stays small)');
 assert.ok(/before:-inset-1\.5/.test(read('components/storefront/AnnouncementBar.jsx')));
 ok('top-bar message arrows keep their look but get a 44 px tap area');

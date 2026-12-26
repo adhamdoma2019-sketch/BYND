@@ -14,7 +14,7 @@ import { useShopSlug } from '../../hooks/useShopSlug';
 import { orderNumberExample } from '../../utils/orderExample';
 
 const inputClass =
-  'mt-1 w-full rounded border border-ink/15 bg-white px-3 py-2 text-ink outline-none focus-visible:border-brass';
+  'mt-1 min-h-[44px] w-full rounded border border-ink/15 bg-white px-3 py-2 text-ink outline-none focus-visible:border-brass';
 
 // "Track my order": the customer enters the order number and the phone number used on
 // the order. They only ever see the status and the dates (never names, addresses or prices).
@@ -57,53 +57,55 @@ export default function TrackOrder() {
     <div className="min-h-screen">
       <StorefrontHeader tenant={tenant} onCartClick={() => setCartOpen(true)} />
 
-      <main className="mx-auto max-w-xl px-5 py-10 sm:px-8 sm:py-14">
-        <Link to={shopPath(slug, ``)} className="text-sm text-brass-dark hover:underline">
+      <main className="mx-auto max-w-6xl px-5 py-10 sm:px-8 sm:py-14">
+        <Link to={shopPath(slug, ``)} className="inline-flex min-h-[44px] items-center text-sm text-brass-dark hover:underline">
           {t('storefront.backToShop')}
         </Link>
-        <h1 className="font-display mt-6 text-3xl font-bold tracking-tight">{t('track.title')}</h1>
-        <p className="mt-3 text-ink-soft">{t('track.intro')}</p>
+        <div className="max-w-xl">
+          <h1 className="font-display mt-6 text-3xl font-bold tracking-tight">{t('track.title')}</h1>
+          <p className="mt-3 text-ink-soft">{t('track.intro')}</p>
 
-        <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-          <label className="block text-sm text-ink-soft">
-            {t('track.orderNumber')}
-            <input
-              type="text"
-              dir="ltr"
-              autoComplete="off"
-              placeholder={orderNumberExample(tenant)}
-              value={orderNumber}
-              onChange={(e) => setOrderNumber(e.target.value)}
-              className={inputClass}
-            />
-          </label>
-          <label className="block text-sm text-ink-soft">
-            {t('track.phone')}
-            <input
-              type="tel"
-              dir="ltr"
-              autoComplete="tel"
-              value={phone}
-              onChange={(e) => setPhone(e.target.value)}
-              className={inputClass}
-            />
-          </label>
-          <p className="text-xs text-ink-faint">{t('track.privacyNote')}</p>
-          {error && (
-            <p role="alert" className="text-sm text-rust">
-              {error}
-            </p>
-          )}
-          <button
-            type="submit"
-            disabled={busy}
-            className="w-full rounded bg-ink py-3 text-sm font-semibold uppercase tracking-wider text-paper transition hover:bg-brass hover:text-on-brass disabled:opacity-60"
-          >
-            {busy ? t('track.checking') : t('track.submit')}
-          </button>
-        </form>
+          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
+            <label className="block text-sm text-ink-soft">
+              {t('track.orderNumber')}
+              <input
+                type="text"
+                dir="ltr"
+                autoComplete="off"
+                placeholder={orderNumberExample(tenant)}
+                value={orderNumber}
+                onChange={(e) => setOrderNumber(e.target.value)}
+                className={inputClass}
+              />
+            </label>
+            <label className="block text-sm text-ink-soft">
+              {t('track.phone')}
+              <input
+                type="tel"
+                dir="ltr"
+                autoComplete="tel"
+                value={phone}
+                onChange={(e) => setPhone(e.target.value)}
+                className={inputClass}
+              />
+            </label>
+            <p className="text-xs text-ink-faint">{t('track.privacyNote')}</p>
+            {error && (
+              <p role="alert" className="text-sm text-rust">
+                {error}
+              </p>
+            )}
+            <button
+              type="submit"
+              disabled={busy}
+              className="w-full rounded bg-ink py-3 text-sm font-semibold uppercase tracking-wider text-paper transition hover:bg-brass hover:text-on-brass disabled:opacity-60"
+            >
+              {busy ? t('track.checking') : t('track.submit')}
+            </button>
+          </form>
 
-        {result && <TrackResult result={result} tenant={tenant} language={language} />}
+          {result && <TrackResult result={result} tenant={tenant} language={language} />}
+        </div>
       </main>
 
       <StorefrontFooter tenant={tenant} />
