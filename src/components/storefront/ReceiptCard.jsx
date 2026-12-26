@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../context/LanguageContext';
 import { receiptModel, mailtoLink } from '../../utils/receipt';
@@ -11,6 +11,7 @@ export default function ReceiptCard({ receipt, shopName = '', accent = '', track
   const { language } = useLanguage();
   const [busy, setBusy] = useState('');
   const [failed, setFailed] = useState(false);
+  const [done, setDone] = useState(false); // a short "your file is ready" note after Save as picture / PDF
   const rtl = language === 'ar';
 
   const rows = useMemo(
@@ -18,13 +19,20 @@ export default function ReceiptCard({ receipt, shopName = '', accent = '', track
     [receipt, language, shopName, t, trackUrl]
   );
   const base = `receipt-${receipt.orderNumberLabel || 'order'}`;
+  useEffect(() => {
+    if (!done) return undefined;
+    const timer = setTimeout(() => setDone(false), 12000);
+    return () => clearTimeout(timer);
+  }, [done]);
 
   async function save(kind) {
     setBusy(kind);
     setFailed(false);
+    setDone(false);
     try {
       if (kind === 'png') downloadBlob(await receiptPngBlob(rows, { rtl, accent }), `${base}.png`);
       else downloadBlob(receiptPdfBlob(rows, { rtl, accent }), `${base}.pdf`);
+      setDone(true);
     } catch {
       setFailed(true);
     } finally {
@@ -87,6 +95,7 @@ export default function ReceiptCard({ receipt, shopName = '', accent = '', track
           {t('receipt.emailMe')}
         </a>
       </div>
+      {done && !failed && <p className="mt-2 text-center text-xs text-sage-dark" role="status" data-receipt-saved>{t('receipt.saved')}</p>}
       {failed && <p className="mt-2 text-center text-xs text-rust" role="alert">{t('receipt.saveFailed')}</p>}
       <p className="mt-2 text-center text-xs text-ink-faint">{t('receipt.emailHint')}</p>
     </section>

@@ -2,6 +2,7 @@ import { lineAmount } from '../../utils/quantityPrices';
 import { wallPictures } from '../../utils/wallOrder';
 import { Fragment, useEffect, useRef, useState } from 'react';
 import { usePageMeta } from '../../utils/usePageMeta';
+import { loadCheckoutDraft, saveCheckoutDraft, clearCheckoutDraft } from '../../utils/checkoutDraft';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { createOrder, getQuote } from '../../firebase/orders.service';
@@ -73,17 +74,32 @@ export default function Checkout() {
     .filter((f) => f.active !== false && CUSTOM_FIELD_TYPES.includes(f.type))
     .slice(0, MAX_CUSTOM_FIELDS);
 
-  const [form, setForm] = useState(() =>
-    Object.fromEntries(CHECKOUT_FIELDS.map((f) => [f.key, '']))
-  );
-  const [custom, setCustom] = useState({});
+  // Update 78: what was typed before a reload of this tab comes back (kept only in this tab, removed after the order)
+  const fieldKeys = CHECKOUT_FIELDS.map((f) => f.key);
+  const draftRef = useRef(undefined);
+  if (draftRef.current === undefined) draftRef.current = loadCheckoutDraft(tenant.id, fieldKeys) || null;
+  const draft = draftRef.current;
+  const draftGov = draft ? choices.governorates.find((g) => g.key === draft.governorate) : null;
+  const draftZone = draft && !draftGov ? choices.otherZones.find((z) => z.id === draft.zoneId) : null;
+
+  const [form, setForm] = useState(() => ({
+    ...Object.fromEntries(CHECKOUT_FIELDS.map((f) => [f.key, ''])),
+    ...(draft?.form || {}),
+  }));
+  const [custom, setCustom] = useState(() => draft?.custom || {});
   const [zoneId, setZoneId] = useState(() =>
-    areaCount === 1 ? choices.governorates[0]?.zoneId || choices.otherZones[0]?.id || '' : ''
+    areaCount === 1
+      ? choices.governorates[0]?.zoneId || choices.otherZones[0]?.id || ''
+      : draftGov?.zoneId || draftZone?.id || ''
   );
   // the governorate the customer chose ('' when the shop's areas are not mapped to any)
   const [governorate, setGovernorate] = useState(() =>
-    areaCount === 1 ? choices.governorates[0]?.key || '' : ''
+    areaCount === 1 ? choices.governorates[0]?.key || '' : draftGov?.key || ''
   );
+  useEffect(() => {
+    saveCheckoutDraft(tenant.id, { form, custom, zoneId, governorate }, fieldKeys);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form, custom, zoneId, governorate, tenant.id]);
   const [promoInput, setPromoInput] = useState('');
   const [promoOpen, setPromoOpen] = useState(false); // the promo box stays folded behind a link until tapped
   const [appliedCode, setAppliedCode] = useState('');
@@ -253,6 +269,7 @@ export default function Checkout() {
         orderToken: tokenKeeper.current.get({ shop: tenant.id, form, custom, items, zoneId, governorate, promo: promoToSend }),
       });
       tokenKeeper.current.reset();
+      clearCheckoutDraft(tenant.id);
       clearCart();
       // Update 64: remember it, so refreshing the thank-you page keeps the order number and receipt.
       saveLastOrder(tenant.id, {
