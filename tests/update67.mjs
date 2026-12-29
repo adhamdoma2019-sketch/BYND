@@ -36,17 +36,17 @@ let [, cls, text] = h1(draw(SAVED));
 assert.equal(text, SAVED, 'the saved text is shown exactly as saved');
 assert.match(cls, /\blg:max-w-none\b/, 'from lg up the title may use the whole banner width');
 assert.match(cls, /\bmax-w-3xl\b/, 'phones and tablets keep their normal width');
-assert.match(cls, /\bwhitespace-pre-line\b/); assert.match(cls, /\bmd:whitespace-normal\b/);
+assert.match(cls, /\bwhitespace-nowrap\b/, 'update 79: always one line'); assert.ok(!/whitespace-pre-line|md:whitespace-normal/.test(cls));
 for (const size of ['text-4xl', 'sm:text-6xl', 'lg:text-7xl']) assert.ok(cls.split(' ').includes(size), `font size ${size} is unchanged`);
 assert.ok(cls.includes('font-bold') && cls.includes('tracking-tight'));
-for (const forbidden of ['whitespace-nowrap', 'lg:text-6xl', 'lg:text-5xl', 'text-3xl ']) assert.ok(!cls.includes(forbidden), `not used: ${forbidden}`);
+for (const forbidden of ['lg:text-6xl', 'lg:text-5xl', 'text-3xl ']) assert.ok(!cls.includes(forbidden), `not used: ${forbidden}`);
 ok('plain title: full width from lg, no forced break from md, SAME font sizes (text-4xl / sm:text-6xl / lg:text-7xl), saved text untouched, no nowrap');
 
 // 2. a headline typed on two lines is saved and drawn unchanged; only the screen decides whether it is shown on one line
 const TYPED = 'MOVE. ACHIEVE.\nREPEAT.';
 [, cls, text] = h1(draw(TYPED));
-assert.equal(text, TYPED, 'the line break the shop typed is still in the saved text');
-assert.match(cls, /whitespace-pre-line/); assert.match(cls, /md:whitespace-normal/);
+assert.equal(text, 'MOVE. ACHIEVE. REPEAT.', 'update 79: a typed line break counts as a space, the headline is one line');
+assert.match(cls, /whitespace-nowrap/);
 ok('a typed line break stays in the saved text and still works on phones; from md up the headline flows on one line when it fits');
 
 // 3. the card style: the card is wider from lg, the sizes are unchanged

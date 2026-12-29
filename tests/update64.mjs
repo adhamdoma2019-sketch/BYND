@@ -74,7 +74,7 @@ ok('the dashboard says how many are new and the orders screen marks them');
 
 // ----- 5. the phone hero, the heading, the tagline, the offer row, the WhatsApp button -----
 const hero = read('src/components/storefront/Hero.jsx');
-assert.match(hero, /whitespace-pre-line/, 'the owner\'s line breaks are kept');
+assert.match(hero, /<FitHeadline/, 'update 79: the headline is one line that shrinks to fit (a typed break counts as a space)');
 assert.match(hero, /hidden h-11 w-11[^']*sm:flex/, 'the arrows are off on phones (they sat on the headline)');
 assert.match(hero, /sm:px-16/, 'the text starts clear of the arrows on bigger screens');
 assert.match(hero, /pb-16/, 'the button clears the dots on phones');

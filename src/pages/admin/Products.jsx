@@ -60,6 +60,7 @@ const emptyForm = {
   categoryAr: '',
   featured: false,
   homeOrder: '',
+  listOrder: '',
   isActive: true,
   isPreorder: false,
   backorder: false, // stock first, then made to order
@@ -189,6 +190,7 @@ export default function Products() {
       categoryAr: p.category?.ar || '',
       featured: p.featured === true,
       homeOrder: p.homeOrder > 0 ? String(p.homeOrder) : '',
+      listOrder: p.listOrder > 0 ? String(p.listOrder) : '',
       isActive: p.isActive,
       isPreorder: p.isPreorder === true,
       backorder: p.backorder === true,
@@ -961,6 +963,21 @@ export default function Products() {
               />
             </label>
             <p className="mt-1 text-xs text-ink-faint">{t('products.homeOrderHelp')}</p>
+            <label className="mt-3 block text-sm text-ink-soft">
+              {t('products.listOrderLabel')}
+              <input
+                type="number"
+                min="1"
+                max="999"
+                step="1"
+                inputMode="numeric"
+                value={form.listOrder}
+                onChange={(e) => setForm({ ...form, listOrder: e.target.value })}
+                className="mt-1 block w-32 rounded border border-ink/15 bg-white px-3 py-2 text-ink outline-none focus-visible:border-brass"
+                data-list-order
+              />
+            </label>
+            <p className="mt-1 text-xs text-ink-faint">{t('products.listOrderHelp')}</p>
           </div>
 
           <div className="col-span-full rounded border border-ink/10 bg-white p-3">
@@ -1123,6 +1140,11 @@ export default function Products() {
                     <span className="rounded bg-brass/15 px-2 py-0.5 text-xs text-brass-dark" data-home-order-badge>
                       {p.featured === true ? '★ ' : ''}
                       {p.homeOrder > 0 ? t('products.homeOrderBadge', { n: p.homeOrder }) : t('products.featuredBadge')}
+                    </span>
+                  )}
+                  {p.listOrder > 0 && (
+                    <span className="rounded bg-ink/10 px-2 py-0.5 text-xs text-ink-soft" data-list-order-badge>
+                      {t('products.listOrderBadge', { n: p.listOrder })}
                     </span>
                   )}
                   {!p.isActive && (

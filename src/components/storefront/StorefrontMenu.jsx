@@ -3,28 +3,17 @@ import { createPortal } from 'react-dom';
 import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../context/LanguageContext';
-import { contactLinks } from '../../utils/contact';
-import { availablePolicyPages } from '../../utils/storefront';
 import { shopBase, shopPath } from '../../utils/shopPaths';
 
-// Update 36: the shop's menu. A button in the top bar opens a panel with the places a visitor
-// looks for: Home, Products, About (only when the shop wrote it), Track my order, the other
-// text pages (privacy, returns, ...) and a WhatsApp link (only when the shop gave a number).
-// Nothing here is invented: every entry exists because the shop has it.
+// Update 36: the shop's menu. A button in the top bar opens a panel with the three places a visitor looks for:
+// Home, Products and Track my order. Update 79: About us, the text pages and WhatsApp are NOT here any more:
+// they sit with the other small links in the footer.
 export function MenuPanel({ tenant, onClose, closeRef }) {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const { pathname } = useLocation();
   const base = shopBase(tenant.slug);
   const shopName = tenant.name?.[language] || tenant.name?.en || tenant.slug;
-
-  const pages = availablePolicyPages(tenant, language);
-  const hasAbout = pages.includes('about');
-  const otherPages = pages.filter((id) => id !== 'about');
-  const links = contactLinks(tenant.contact, {
-    countryCode: tenant.defaultCountryCode || '20',
-    message: t('contact.whatsappHello', { shop: shopName }),
-  });
 
   const isHome = pathname === base || pathname === `${base}/`;
   const item = (active) =>
@@ -68,16 +57,6 @@ export function MenuPanel({ tenant, onClose, closeRef }) {
           >
             {t('menu.products')}
           </Link>
-          {hasAbout && (
-            <Link
-              to={`${base}/page/about`}
-              onClick={onClose}
-              className={item(pathname === `${base}/page/about`)}
-              aria-current={pathname === `${base}/page/about` ? 'page' : undefined}
-            >
-              {t('policies.about')}
-            </Link>
-          )}
           <Link
             to={`${base}/track`}
             onClick={onClose}
@@ -86,34 +65,8 @@ export function MenuPanel({ tenant, onClose, closeRef }) {
           >
             {t('track.footerLink')}
           </Link>
-
-          {otherPages.length > 0 && (
-            <div className="mt-4 border-t border-ink/10 pt-4">
-              <p className="px-3 pb-1 text-xs uppercase tracking-wider text-ink-faint">{t('menu.info')}</p>
-              {otherPages.map((id) => (
-                <Link
-                  key={id}
-                  to={`${base}/page/${id}`}
-                  onClick={onClose}
-                  className={'block rounded px-3 py-2 text-sm transition hover:bg-paper-dim ' + (pathname === `${base}/page/${id}` ? 'font-semibold text-brass-dark' : 'text-ink-soft')}
-                >
-                  {t(`policies.${id}`)}
-                </Link>
-              ))}
-            </div>
-          )}
         </nav>
 
-        {links.whatsapp && (
-          <a
-            href={links.whatsapp}
-            target="_blank"
-            rel="noreferrer"
-            className="mt-4 block rounded border border-ink/15 py-3 text-center text-sm font-semibold transition hover:border-brass hover:text-brass-dark"
-          >
-            {t('menu.chat')}
-          </a>
-        )}
       </div>
     </div>
   );

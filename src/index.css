@@ -145,3 +145,14 @@ html[dir='rtl'] .drawer-slide { --drawer-dir: -1; }
 @media (prefers-reduced-motion: reduce) {
   .toast-in, .drawer-slide, .backdrop-in, .badge-bump { animation: none; }
 }
+
+/* Update 79: no little up / down arrows inside number boxes (the - / + buttons stay) */
+input[type='number'] {
+  -moz-appearance: textfield;
+  appearance: textfield;
+}
+input[type='number']::-webkit-outer-spin-button,
+input[type='number']::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}

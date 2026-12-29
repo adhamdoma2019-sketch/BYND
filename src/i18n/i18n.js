@@ -5,6 +5,7 @@ import LanguageDetector from 'i18next-browser-languagedetector';
 import en from './en.json';
 import ar from './ar.json';
 import { arabicCountsProcessor } from '../utils/arabicCount.js';
+import { titleCaseResources } from '../utils/titleCase.js';
 
 i18n
   .use(LanguageDetector) // auto-detects browser language
@@ -12,7 +13,8 @@ i18n
   .use(arabicCountsProcessor) // Arabic counted nouns: 2 قطعتين / 3 قطع / 11 قطعة (src/utils/arabicCount.js)
   .init({
     resources: {
-      en: { translation: en },
+      // every fixed English text in Title Case (src/utils/titleCase.js); the Arabic text is used as written
+      en: { translation: titleCaseResources(en) },
       ar: { translation: ar },
     },
     fallbackLng: 'en',

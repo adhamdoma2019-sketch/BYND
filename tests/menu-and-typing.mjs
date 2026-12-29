@@ -97,11 +97,12 @@ assert.ok(!bare.includes('policies.about'), 'no About link until the shop wrote 
 assert.ok(!bare.includes('menu.chat'), 'no WhatsApp entry without a number');
 assert.match(bare, /aria-modal="true"/); assert.match(bare, /menu\.close/); assert.match(bare, /start-0/);       // logical side: works in Arabic too
 const full = draw({ ...shop, contact: { whatsapp: '01000000000' } });
-assert.match(full, /policies\.about/); assert.match(full, /href="\/store\/bynd\/page\/about"/);
-assert.match(full, /policies\.terms/); assert.match(full, /menu\.info/); assert.match(full, /menu\.chat/); assert.match(full, /wa\.me/);
-assert.ok(!full.includes('policies.privacy'), 'a page without text is not listed');
+// update 79: whatever the shop has, the menu holds ONLY Home, Products and Track my order (About + the other text pages + WhatsApp are in the footer)
+assert.match(full, /menu\.home/); assert.match(full, /menu\.products/); assert.match(full, /track\.footerLink/);
+for (const gone of ['policies.about', 'policies.terms', 'menu.info', 'menu.chat', 'wa.me', '/page/about']) assert.ok(!full.includes(gone), 'not in the menu any more: ' + gone);
+assert.equal((full.match(/<a /g) || []).length, 3, 'exactly three links');
 assert.match(draw({ slug: 'bynd', name: { en: 'BYND' } }, '/store/bynd/track'), /aria-current="page"[^>]*>track\.footerLink|track\.footerLink/);
 const onHome = draw({ slug: 'bynd', name: { en: 'BYND' } }, '/store/bynd'); assert.match(onHome, /aria-current="page"/);
-ok('the menu lists Home, Products, Track (always) and About / text pages / WhatsApp only when the shop has them; marks the current page');
+ok('the menu lists only Home, Products and Track my order (update 79); the current page is marked');
 
 console.log(`ALL ${n} MENU-AND-TYPING CHECKS PASSED`);

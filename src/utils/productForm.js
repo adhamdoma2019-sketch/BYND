@@ -83,6 +83,11 @@ export function productFields(data) {
     },
     featured: data.featured === true,
     // Update 74: optional whole number 1-999 = the place on the home page (1 = first); 0 = no number
+    // Update 79: the same kind of number for the Products page (the shop list)
+    listOrder: (() => {
+      const n = Number(String(data.listOrder ?? '').trim());
+      return Number.isInteger(n) && n >= 1 && n <= 999 ? n : 0;
+    })(),
     homeOrder: (() => {
       const n = Number(String(data.homeOrder ?? '').trim());
       return Number.isInteger(n) && n >= 1 && n <= 999 ? n : 0;

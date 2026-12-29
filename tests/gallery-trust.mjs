@@ -15,13 +15,11 @@ let n = 0; const ok = (l) => console.log('  ok', ++n, l);
 assert.deepEqual(trustItems({}).map((i) => i.id), ['cash']);
 ok('a shop with no delivery areas, no returns page and no WhatsApp shows only cash on delivery');
 const zone = (price, active) => ({ id: 'z' + price, price, ...(active === false ? { active: false } : {}) });
-assert.deepEqual(trustItems({ shipping: { zones: [zone(60), zone(45), zone(90)] } }).find((i) => i.id.startsWith('fee')), { id: 'feeFrom', price: 45 });
-ok('delivery: "from" the cheapest area');
-assert.equal(trustItems({ shipping: { zones: [zone(0), zone(0)] } })[1].id, 'feeFree');
-assert.equal(trustItems({ shipping: { zones: [zone(0), zone(50)] } })[1].id, 'feeSome');
-ok('delivery: free everywhere / free in some areas are told apart');
-assert.equal(trustItems({ shipping: { zones: [zone(30, false), zone(80)] } })[1].price, 80);
-assert.equal(trustItems({ shipping: { zones: [zone(30, false)] } }).length, 1);
+// update 79: the delivery fee is NOT part of the strip any more (owner's request), whatever the shop's areas are
+for (const zones of [[zone(60), zone(45), zone(90)], [zone(0), zone(0)], [zone(0), zone(50)], [zone(30, false), zone(80)]]) {
+  assert.deepEqual(trustItems({ shipping: { zones } }).map((i) => i.id), ['cash'], 'no delivery fee line');
+}
+ok('no delivery fee line in the trust strip (update 79), whatever the delivery areas are');
 ok('switched-off areas are ignored');
 assert.deepEqual(trustItems({}, { hasReturns: true, hasWhatsapp: true }).map((i) => i.id), ['cash', 'returns', 'whatsapp']);
 assert.deepEqual(trustItems({}, { hasReturns: false, hasWhatsapp: false }).map((i) => i.id), ['cash']);
@@ -78,9 +76,9 @@ const Strip = await load('TrustStrip.jsx');
 const shop = { slug: 'bynd', name: { en: 'BYND' }, shipping: { zones: [{ id: 'c', price: 50 }] }, contact: { whatsapp: '01012345678' },
   pages: { returns: { body: { en: 'Returns text' } } }, defaultCountryCode: '20' };
 html = renderToString(React.createElement(Strip, { tenant: shop }));
-assert.match(html, /trust\.cash/); assert.match(html, /trust\.feeFrom/); assert.match(html, /trust\.returns/); assert.match(html, /trust\.whatsapp/);
+assert.match(html, /trust\.cash/); assert.ok(!/trust\.fee/.test(html)); assert.match(html, /trust\.returns/); assert.match(html, /trust\.whatsapp/);
 assert.match(html, /href="\/store\/bynd\/page\/returns"/); assert.match(html, /href="https:\/\/wa\.me\//); assert.match(html, /rel="noopener noreferrer"/);
-ok('trust strip: a shop with areas, a returns page and WhatsApp shows four real items with working links');
+ok('trust strip: a shop with areas, a returns page and WhatsApp shows three real items (cash on delivery, returns, WhatsApp) with working links');
 html = renderToString(React.createElement(Strip, { tenant: { slug: 'x', name: { en: 'X' } } }));
 assert.match(html, /trust\.cash/); assert.ok(!/trust\.returns|trust\.whatsapp|trust\.fee/.test(html));
 ok('trust strip: a bare shop shows only cash on delivery (nothing invented)');

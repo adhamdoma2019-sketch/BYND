@@ -57,6 +57,18 @@ export function byHomeOrder(products) {
   const plain = list.filter((p) => homeOrderOf(p) === 0);
   return [...numbered, ...plain];
 }
+// Update 79: a second small number, for the PRODUCTS page ("shop list order"): 1 = first. Numbered products come first,
+// smallest number first; the others follow in the shop's list order; sold-out products stay last.
+export function listOrderOf(product) {
+  const n = Number(product?.listOrder);
+  return Number.isInteger(n) && n >= 1 && n <= 999 ? n : 0;
+}
+export function byListOrder(products) {
+  const list = Array.isArray(products) ? products.filter(Boolean) : [];
+  const numbered = list.filter((p) => listOrderOf(p) > 0).sort((a, b) => listOrderOf(a) - listOrderOf(b));
+  const plain = list.filter((p) => listOrderOf(p) === 0);
+  return [...numbered, ...plain];
+}
 export function featuredProducts(products, count = FEATURED_COUNT) {
   const list = Array.isArray(products) ? products.filter(Boolean) : [];
   const isTicked = (p) => p.featured === true && productStatus(p) !== 'soldOut';
@@ -108,7 +120,7 @@ export const SORT_MODES = ['featured', 'priceLow', 'priceHigh'];
 // Sort for the Products page. Unknown mode = the normal order. Sold-out products stay at the end
 // in every mode (a cheap sold-out item must not sit first). Equal prices keep their normal order.
 export function sortProducts(products, mode = 'featured') {
-  const ordered = displayOrder(products);
+  const ordered = displayOrder(byListOrder(products));
   if (mode !== 'priceLow' && mode !== 'priceHigh') return ordered;
   const price = (p) => (Number.isFinite(Number(p.price)) ? Number(p.price) : 0);
   const dir = mode === 'priceLow' ? 1 : -1;

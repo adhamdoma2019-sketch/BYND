@@ -15,8 +15,8 @@ const pages = Object.fromEntries(['Checkout', 'OrderConfirmation', 'PolicyPage',
 assert.ok(!/galleryPrev|galleryNext/.test(gallery)); assert.match(gallery, /role="tablist"/);
 ok('gallery: the two arrow buttons are gone, the dots stay');
 // 2
-assert.match(hero, /slide\.ctaLabel && slide\.headline && active/);
-ok('hero: a slide without a headline never draws its button');
+assert.match(hero, /slide\.ctaLabel && active/); assert.ok(!/slide\.headline && active/.test(hero));
+ok('hero: every slide that has button text draws its button (update 79 reverses the headline rule of update 76)');
 // 3
 assert.ok(!/max-w-sm/.test(pages.OrderConfirmation)); assert.ok((pages.OrderConfirmation.match(/max-w-md/g) || []).length >= 3);
 ok('thank-you: the whole column is max-w-md');

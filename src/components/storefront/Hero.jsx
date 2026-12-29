@@ -1,3 +1,4 @@
+import FitHeadline from './FitHeadline';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
@@ -145,25 +146,19 @@ export default function Hero({
               {/* The card has a plain dark background (no blur: blur is heavy for phones). */}
               <div className={card ? 'max-w-2xl rounded-lg bg-black/60 p-5 sm:p-8 lg:max-w-3xl' : ''}>
                 {slide.headline && (
-                  <h1
+                  // Update 79: ONE line at every width (shrinks to fit); a typed line break counts as a space.
+                  <FitHeadline
+                    text={slide.headline}
                     className={
-                      // Update 64: whitespace-pre-line keeps the line breaks the shop typed in (on phones).
-                      // Update 67: from md up the headline flows by itself (a typed break is NOT forced on a wide
-                      // screen) and from lg up it may use the whole width of the banner (max-w-3xl = 768 px was a
-                      // little too narrow for MOVE. ACHIEVE. REPEAT. at 72 px). The font size is NOT changed; a
-                      // headline that really is too long for the screen still wraps by itself.
-                      // Admin > Settings (MOVE. ACHIEVE. on one line, REPEAT. on the next).
-                      'font-display max-w-3xl whitespace-pre-line font-bold leading-[1.05] tracking-tight text-[#fff] md:whitespace-normal lg:max-w-none ' +
+                      'font-display max-w-3xl font-bold leading-[1.05] tracking-tight text-[#fff] lg:max-w-none ' +
                       (card ? 'text-3xl sm:text-5xl' : 'text-4xl sm:text-6xl lg:text-7xl')
                     }
-                  >
-                    {slide.headline}
-                  </h1>
+                  />
                 )}
                 {slide.subtext && (
                   <p className="mt-4 max-w-xl text-base text-[#e7e6e2] sm:text-lg">{slide.subtext}</p>
                 )}
-                {slide.ctaLabel && slide.headline && active && (
+                {slide.ctaLabel && active && (
                   <div className="mt-8">
                     {slide.to.startsWith('#') ? (
                       <a

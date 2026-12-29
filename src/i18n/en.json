@@ -47,7 +47,7 @@
     "chooseOptions": "Please choose: {{names}}",
     "prevSlide": "Previous picture",
     "nextSlide": "Next picture",
-    "related": "Extensions and accessories",
+    "related": "Add-ons",
     "comingSoon": "Coming soon",
     "comingSoonNote": "This product isn't available to order yet.",
     "madeToOrder": "Made to order",
@@ -319,8 +319,8 @@
     "galleryHelp": "Extra photos shown as small pictures under the main one. A color or choice can also have its own picture (in Options): the big picture changes when the customer picks it.",
     "galleryN": "Picture {{n}}",
     "addPicture": "+ Add picture",
-    "relatedTitle": "Linked products (extensions, accessories)",
-    "relatedHelp": "Shown on this product's page as \"Extensions and accessories\". Each one is still a normal product that can be bought on its own.",
+    "relatedTitle": "Linked products (add-ons)",
+    "relatedHelp": "Shown on this product's page as \"Add-ons\". Each one is still a normal product that can be bought on its own.",
     "startingStock": "Starting stock",
     "stockNow": "Stock now: {{n}}",
     "stockHint": "To change stock, use \"Add stock\" or \"Adjust\" on the product card. This keeps the stock history correct.",
@@ -384,6 +384,9 @@
     "homeOrderLabel": "Home page order number (optional)",
     "homeOrderHelp": "Small numbers come first (1 = first). Featured products always come before the others, and inside each group the numbers decide. Products without a number follow in your list order. Leave empty for no number.",
     "homeOrderBadge": "Home #{{n}}",
+    "listOrderLabel": "Products page order number (optional)",
+    "listOrderHelp": "The place of this product on the Products page. Small numbers come first (1 = first). Products without a number follow in your list order, and sold-out products always stay last. This number does not change the home page.",
+    "listOrderBadge": "List #{{n}}",
     "featuredBadge": "Featured",
     "colourQuantitiesCheck": "Colour quantities: the customer chooses a quantity for each colour",
     "colourQuantitiesHelp": "On the product page every colour of the first colour list in Options gets its own - / + counter, and one button adds them all (for example 2 black + 3 blue). Use it instead of the wall designer: ticking one switches the other off."
@@ -623,7 +626,7 @@
     "homeProductsOption": "{{n}} products",
     "homeProductsOne": "1 product",
     "homeProductsAll": "All products (no \"View all\" button needed)",
-    "headLinesHelp": "Press Enter where you want the line to end. The shop shows your lines exactly as you type them."
+    "headLinesHelp": "The headline always stays on one line: a long headline gets smaller to fit the screen. A line break you type counts as a space."
   },
   "errors": {
     "generic": "Something went wrong placing your order. Please try again.",

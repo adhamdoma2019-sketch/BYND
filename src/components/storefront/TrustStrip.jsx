@@ -3,13 +3,11 @@ import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../context/LanguageContext';
 import { contactLinks } from '../../utils/contact';
 import { availablePolicyPages } from '../../utils/storefront';
-import { formatPrice } from '../../utils/format';
 import { trustItems } from '../../utils/trust';
 import { shopBase } from '../../utils/shopPaths';
 
 const ICONS = {
   cash: 'M3 7h18v10H3zM12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5z',
-  fee: 'M3 7h11v9H3zM14 10h4l3 3v3h-7zM7 18.5a1.5 1.5 0 1 0 0 .01M17 18.5a1.5 1.5 0 1 0 0 .01',
   returns: 'M4 12a8 8 0 1 0 3-6.2M4 4v4h4',
   whatsapp: 'M4 20l1.3-4A8 8 0 1 1 8.2 18.8z',
 };
@@ -48,13 +46,10 @@ export default function TrustStrip({ tenant }) {
 
   const text = (it) => {
     if (it.id === 'cash') return t('trust.cash');
-    if (it.id === 'feeFree') return t('trust.feeFree');
-    if (it.id === 'feeSome') return t('trust.feeSome');
-    if (it.id === 'feeFrom') return t('trust.feeFrom', { price: formatPrice(it.price, language) });
     if (it.id === 'returns') return t('trust.returns');
     return t('trust.whatsapp');
   };
-  const icon = (it) => (it.id.startsWith('fee') ? 'fee' : it.id);
+  const icon = (it) => it.id;
   const cell = 'flex min-h-[44px] items-start gap-2 rounded px-1 py-2 text-xs text-ink-soft';
 
   return (
