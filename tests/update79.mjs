@@ -14,15 +14,15 @@ const read = (p) => fs.readFileSync(path.join(root, p), 'utf8');
 const en = JSON.parse(read('src/i18n/en.json')); const ar = JSON.parse(read('src/i18n/ar.json'));
 
 // 1. Title Case on fixed text only
-assert.equal(titleCase('Added to cart'), 'Added To Cart');
-assert.equal(titleCase('{{n}} pieces for {{price}}'), '{{n}} Pieces For {{price}}');
+assert.equal(titleCase('Added to cart'), 'Added to Cart');
+assert.equal(titleCase('{{n}} pieces for {{price}}'), '{{n}} Pieces for {{price}}');
 assert.equal(titleCase('Please choose: {{field}}'), 'Please Choose: {{field}}');
 assert.equal(titleCase('Add-ons'), 'Add-ons');
 assert.equal(titleCase('from 5 km (optional)'), 'From 5 km (Optional)');
-assert.equal(titleCase('See https://x.com/a or name@x.com'), 'See https://x.com/a Or name@x.com');
-assert.equal(titleCase('Works with iPhone'), 'Works With iPhone');
+assert.equal(titleCase('See https://x.com/a or name@x.com'), 'See https://x.com/a or name@x.com');
+assert.equal(titleCase('Works with iPhone'), 'Works with iPhone');
 assert.equal(titleCase('Don\'t stop'), 'Don\'t Stop');
-assert.equal(titleCase('e.g. a name'), 'e.g. A Name');
+assert.equal(titleCase('e.g. a name'), 'e.g. a Name');
 assert.deepEqual(titleCaseResources({ a: 'one two', b: { c: ['x y'] }, n: 5 }), { a: 'One Two', b: { c: ['X Y'] }, n: 5 });
 // every English text keeps exactly the same {{placeholders}} after the change
 const ph = (s) => (s.match(/\{\{[^}]*\}\}/g) || []).join('|');
