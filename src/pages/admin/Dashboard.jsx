@@ -41,7 +41,7 @@ export default function Dashboard() {
         </div>
       </header>
 
-      <main className="px-6 py-12">
+      <main className="px-6 py-8">
         {loading ? (
           <p className="text-ink-soft">{t('common.loading')}</p>
         ) : (
@@ -56,7 +56,7 @@ export default function Dashboard() {
 
             <DashboardStats />
 
-            <div className="mt-8 grid max-w-3xl gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="mt-8 flex max-w-6xl flex-wrap gap-4">
               {[
                 ['orders', '/admin/orders', t('admin.orders'), t('dash.ordersDesc')],
                 ['products', '/admin/products', t('admin.products'), t('dash.productsDesc')],
@@ -74,7 +74,7 @@ export default function Dashboard() {
                   <Link
                     key={area}
                     to={to}
-                    className="rounded-md border border-ink/10 bg-paper-soft p-5 transition hover:border-brass"
+                    className="min-w-[14rem] grow basis-56 rounded-md border border-ink/10 bg-paper-soft p-5 transition hover:border-brass"
                   >
                     <h2 className="font-display text-lg font-medium">{title}</h2>
                     <p className="mt-1 text-sm text-ink-soft">{desc}</p>
@@ -86,7 +86,7 @@ export default function Dashboard() {
                   href={storefrontUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-md border border-ink/10 bg-paper-soft p-5 transition hover:border-brass"
+                  className="min-w-[14rem] grow basis-56 rounded-md border border-ink/10 bg-paper-soft p-5 transition hover:border-brass"
                 >
                   <h2 className="font-display text-lg font-medium">
                     {t('dash.viewStore')}

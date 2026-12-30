@@ -244,7 +244,7 @@ export default function Team() {
       {/* ---------- add a person ---------- */}
       <form
         onSubmit={handleAdd}
-        className="mt-8 grid max-w-2xl gap-4 rounded-md border border-ink/10 bg-paper-soft p-6 sm:grid-cols-2"
+        className="mt-8 grid max-w-4xl gap-4 rounded-md border border-ink/10 bg-paper-soft p-6 sm:grid-cols-2 lg:grid-cols-3"
       >
         <h2 className="col-span-full font-display text-lg font-medium">{t('team.addTitle')}</h2>
         <label className="text-sm text-ink-soft">
@@ -268,7 +268,7 @@ export default function Team() {
             className={inputClass}
           />
         </label>
-        <label className="text-sm text-ink-soft sm:col-span-2">
+        <label className="text-sm text-ink-soft sm:col-span-2 lg:col-span-1">
           {t('team.role')}
           <select
             value={form.role}

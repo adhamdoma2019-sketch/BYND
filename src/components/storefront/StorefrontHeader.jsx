@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../context/LanguageContext';
 import { useCart } from '../../context/CartContext';
@@ -8,7 +8,38 @@ import StorefrontMenu from './StorefrontMenu';
 import { useStorefront } from '../../context/StorefrontContext';
 import { optimizedImage } from '../../utils/images';
 import { pickLogo } from '../../utils/storefront';
-import { shopPath } from '../../utils/shopPaths';
+import { shopBase, shopPath } from '../../utils/shopPaths';
+
+// Update 82: on a laptop / desktop width (lg and up) the three places of the menu are tabs in the top bar and the menu
+// button is not shown; below that width the menu button and its panel stay as they were (they still hold the small
+// Information links and WhatsApp).
+function HeaderTabs({ tenant }) {
+  const { t } = useTranslation();
+  const { pathname } = useLocation();
+  const base = shopBase(tenant.slug);
+  const tabs = [
+    { key: 'home', to: shopPath(tenant.slug, ``), label: t('menu.home'), active: pathname === base || pathname === `${base}/` },
+    { key: 'products', to: `${base}/products`, label: t('menu.products'), active: pathname === `${base}/products` },
+    { key: 'track', to: `${base}/track`, label: t('track.footerLink'), active: pathname === `${base}/track` },
+  ];
+  return (
+    <nav className="ms-6 hidden items-center gap-1 lg:flex" aria-label={t('menu.title')} data-header-tabs>
+      {tabs.map((tab) => (
+        <Link
+          key={tab.key}
+          to={tab.to}
+          aria-current={tab.active ? 'page' : undefined}
+          className={
+            'inline-flex min-h-[44px] items-center border-b-2 px-3 text-sm font-medium uppercase tracking-wider transition ' +
+            (tab.active ? 'border-brass text-ink' : 'border-transparent text-ink-soft hover:text-ink')
+          }
+        >
+          {tab.label}
+        </Link>
+      ))}
+    </nav>
+  );
+}
 
 // Top bar shared by the shop pages: logo / shop name, language switch, cart.
 // The logo comes from Admin > Settings (one for light screens, optionally another for
@@ -42,6 +73,7 @@ export default function StorefrontHeader({ tenant, onCartClick }) {
             </span>
           )}
         </Link>
+        <HeaderTabs tenant={tenant} />
       </div>
       <div className="flex shrink-0 items-center gap-1 sm:gap-3">
         <LanguageSwitch />

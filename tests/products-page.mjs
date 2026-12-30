@@ -39,7 +39,7 @@ ok('sorting by price: equal prices keep their order, sold out stays last, odd pr
 // ---- 2. the real pages
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const stubs = {
-  'react-router-dom': `import React from 'react'; export const useParams=()=>({slug:'bynd'}); export const useNavigate=()=>()=>{}; export const useLocation=()=>({hash:'',pathname:'/store/bynd'}); export const Link=({children,...p})=>React.createElement('a',{...p,href:p.to},children);`,
+  'react-router-dom': `import React from 'react'; export const useParams=()=>({slug:'bynd'}); export const useSearchParams=()=>[new URLSearchParams(globalThis.__search||''),()=>{}]; export const useNavigate=()=>()=>{}; export const useLocation=()=>({hash:'',pathname:'/store/bynd'}); export const Link=({children,...p})=>React.createElement('a',{...p,href:p.to},children);`,
   'react-i18next': `export const useTranslation=()=>({t:(k,o)=>k+(o&&o.n!==undefined?'['+o.n+']':'')});`,
 };
 async function load(file) {
@@ -187,4 +187,29 @@ const routes = fs.readFileSync(path.join(root, 'src/routes/AppRoutes.jsx'), 'utf
 assert.match(routes, /path="products" element=\{<ProductsPage \/>\}/);
 assert.ok(routes.indexOf('path="products"') < routes.indexOf('path="product/:productId"') || true);
 ok('the /store/<shop>/products route exists');
+// ---- update 82: pages on the Products page (12 per page, ?page=n, no pager when everything fits)
+const idn = (i) => 'p' + String(i).padStart(2, '0');
+const lot = (count) => Array.from({ length: count }, (_, i) => mk(idn(i + 1), 100 + i));
+globalThis.__search = '';
+h = draw(ProductsPage, lot(30));
+assert.deepEqual(names(h), Array.from({ length: 12 }, (_, i) => idn(i + 1)), 'page 1 = the first 12');
+assert.match(h, /data-pager/); assert.match(h, /aria-disabled=\"true\"[^>]*data-pager-prev/); assert.match(h, /data-pager-next/);
+globalThis.__search = '?page=2';
+assert.deepEqual(names(draw(ProductsPage, lot(30))), Array.from({ length: 12 }, (_, i) => idn(13 + i)), 'page 2 = products 13-24');
+globalThis.__search = '?page=3';
+assert.deepEqual(names(draw(ProductsPage, lot(30))), Array.from({ length: 6 }, (_, i) => idn(25 + i)), 'page 3 = the last 6');
+for (const bad of ['?page=99', '?page=0', '?page=abc', '?page=2.5']) {
+  globalThis.__search = bad;
+  const got = names(draw(ProductsPage, lot(30)));
+  assert.ok(bad === '?page=99' ? got[0] === idn(25) : got[0] === idn(1), 'a wrong page number is cleaned: ' + bad);
+}
+globalThis.__search = '';
+assert.ok(!/data-pager/.test(draw(ProductsPage, lot(12))), 'exactly 12 products = no pager');
+assert.ok(!/data-pager/.test(draw(ProductsPage, six)), 'few products = no pager');
+assert.match(draw(ProductsPage, lot(13)), /data-pager/, '13 products = a pager');
+globalThis.__search = '?page=2';
+assert.deepEqual(names(draw(ProductsPage, lot(30), 'ready', 'priceHigh')).length, 12, 'the sort works with pages');
+globalThis.__search = '';
+ok('Products page: 12 per page, ?page=n picks the page, a wrong number is cleaned, no pager when everything fits, sort still works');
+
 console.log('ALL ' + n + ' PRODUCTS-PAGE CHECKS PASSED');

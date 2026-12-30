@@ -197,6 +197,12 @@
       "SERVER": "Something went wrong. Please try again."
     }
   },
+  "pager": {
+    "label": "Pages",
+    "prev": "Previous",
+    "next": "Next",
+    "page": "Page {{n}}"
+  },
   "common": {
     "loading": "Loading...",
     "save": "Save",
@@ -932,6 +938,11 @@
     "lowStock": "Low or out of stock",
     "valueNote": "* Some products with stock have no cost price yet, so the value is incomplete.",
     "recent": "Recent orders",
+    "filteredTitle": "{{status}} orders",
+    "filterOn": "Showing only: {{status}}",
+    "filterClear": "Clear filter",
+    "filterEmpty": "No orders have this status.",
+    "showingOf": "Showing {{shown}} of {{total}}",
     "viewAll": "View all orders",
     "noOrders": "No orders yet.",
     "backupNever": "You haven't downloaded a backup yet. Please download one now, then every week.",

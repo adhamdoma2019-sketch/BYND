@@ -91,7 +91,8 @@ export default function PnL() {
         <LoadError onRetry={() => setReloadKey((k) => k + 1)} />
       ) : (
         <>
-          <div className="max-w-md space-y-4 rounded-md border border-ink/10 bg-white p-6">
+          <div className="grid max-w-5xl items-start gap-4 lg:grid-cols-2">
+          <div className="space-y-4 rounded-md border border-ink/10 bg-white p-6">
             <Row label={t('pnl.revenue')} value={money(r.revenue)} tone="good" />
             <Row
               label={t('pnl.cogs')}
@@ -123,14 +124,14 @@ export default function PnL() {
               tone={r.netProfit >= 0 ? 'good' : 'bad'}
             />
           </div>
-
+            <div className="space-y-4">
           {r.ordersMissingCost > 0 && (
-            <p className="mt-4 max-w-md rounded border border-brass/30 bg-brass/10 px-3 py-2 text-sm text-brass-dark">
+            <p className="rounded border border-brass/30 bg-brass/10 px-3 py-2 text-sm text-brass-dark">
               {t('pnl.missingCost', { n: r.ordersMissingCost })}
             </p>
           )}
 
-          <div className="mt-4 max-w-md rounded-md border border-ink/10 bg-paper-soft px-4 py-3 text-sm">
+          <div className="rounded-md border border-ink/10 bg-paper-soft px-4 py-3 text-sm">
             <div className="flex justify-between">
               <span className="text-ink-soft">{t('pnl.openOrders')}</span>
               <span className="font-medium">{money(r.expectedRevenue)}</span>
@@ -139,10 +140,12 @@ export default function PnL() {
           </div>
 
           {r.courierFeesTotal > 0 && (
-            <p className="mt-4 max-w-md text-sm text-ink-faint">{t('pnl.courierNote')}</p>
+            <p className="text-sm text-ink-faint">{t('pnl.courierNote')}</p>
           )}
 
-          <p className="mt-6 max-w-md text-sm text-ink-faint">{t('pnl.note')}</p>
+          <p className="text-sm text-ink-faint">{t('pnl.note')}</p>
+            </div>
+          </div>
         </>
       )}
     </div>

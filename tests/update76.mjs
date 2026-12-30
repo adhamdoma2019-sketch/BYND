@@ -30,8 +30,8 @@ assert.match(pages.Checkout, /text-xs text-ink-soft" data-fee-hint/);
 ok('checkout fee hint uses text-ink-soft');
 // 6
 assert.match(hero, /flex h-11 w-11 items-center justify-center/);
-assert.match(read('src/components/storefront/ProductCard.jsx'), /mt-auto min-h-\[44px\] rounded bg-ink/);
-assert.match(read('src/components/storefront/ProductCard.jsx'), /inline-flex min-h-\[44px\] items-center hover:text-brass-dark/);
+assert.match(read('src/components/storefront/ProductCard.jsx'), /mt-auto flex min-h-\[44px\] items-center justify-center rounded bg-ink/);
+assert.match(read('src/components/storefront/ProductCard.jsx'), /inline-flex min-h-\[44px\] items-center after:absolute/);
 assert.ok((pages.Checkout.match(/min-h-\[44px\] w-full rounded border/g) || []).length >= 2);
 assert.match(read('src/pages/storefront/TrackOrder.jsx'), /'mt-1 min-h-\[44px\] w-full rounded border/);
 for (const k of ['PolicyPage', 'ProductsPage', 'TrackOrder', 'ProductPage']) assert.match(pages[k], /inline-flex min-h-\[44px\] items-center text-sm text-brass-dark/);

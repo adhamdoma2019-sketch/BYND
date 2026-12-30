@@ -12,8 +12,9 @@ import { formatPrice } from '../../utils/format';
 import LoadError from './LoadError';
 import { statusBadgeClass } from '../../utils/orderRules';
 import { countNewOrders, readOrdersSeen } from '../../utils/newOrders';
+import { filterOrders } from '../../utils/statusFilter';
 
-function Tile({ label, value, tone, to }) {
+function Tile({ label, value, tone, to, onSelect, active }) {
   const color =
     tone === 'good' ? 'text-sage-dark' : tone === 'bad' ? 'text-rust' : 'text-ink';
   const body = (
@@ -23,6 +24,23 @@ function Tile({ label, value, tone, to }) {
     </>
   );
   const cls = 'rounded-md border border-ink/10 bg-paper-soft p-4';
+  if (onSelect) {
+    return (
+      <button
+        type="button"
+        onClick={onSelect}
+        aria-pressed={active}
+        data-status-card
+        className={
+          cls +
+          ' w-full text-start transition hover:border-brass ' +
+          (active ? 'border-brass bg-brass/15 ring-2 ring-brass' : '')
+        }
+      >
+        {body}
+      </button>
+    );
+  }
   return to ? (
     <Link to={to} className={cls + ' transition hover:border-brass'}>
       {body}
@@ -41,6 +59,8 @@ export default function DashboardStats() {
   const [failed, setFailed] = useState(false); // the numbers could not be read (never show 0 instead)
   const [reloadKey, setReloadKey] = useState(0); // bumped by "Try again"
   const [period, setPeriod] = useState('thisMonth');
+  const [statusFilter, setStatusFilter] = useState(''); // '' = every order; else a key of STATUS_FILTERS
+  const pickStatus = (key) => setStatusFilter((now) => (now === key ? '' : key)); // the active card clears the filter
 
   const showMoney = can(role, 'pnl');
   const showStock = can(role, 'products');
@@ -86,6 +106,10 @@ export default function DashboardStats() {
   }
   if (!stats) return <p className="mt-8 text-ink-soft">{t('common.loading')}</p>;
   const { counts, sales, inventory, recent } = stats;
+  // the orders list: the latest ones, or (card chosen) the orders of that status only
+  const filtered = filterOrders(data.orders, statusFilter);
+  const shownList = statusFilter ? filtered.list : recent;
+  const shownTotal = statusFilter ? filtered.total : recent.length;
   // Update 64: how many orders came in since the owner last opened the orders screen. Telegram can
   // fail silently, so the admin itself says it here, with no notification and no new secret.
   const fresh = countNewOrders(data.orders, readOrdersSeen(tenant.id));
@@ -95,7 +119,7 @@ export default function DashboardStats() {
       : '';
 
   return (
-    <div className="mt-6 max-w-3xl space-y-8">
+    <div className="mt-6 max-w-6xl space-y-8">
       {backupDue && (
         <Link
           to="/admin/settings"
@@ -123,11 +147,22 @@ export default function DashboardStats() {
       <section>
         <h2 className="font-display text-lg font-medium">{t('stats.operations')}</h2>
         <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-5">
-          <Tile label={t('stats.pending')} value={counts.pending} tone={counts.pending > 0 ? 'good' : undefined} to="/admin/orders" />
-          <Tile label={t('stats.inProgress')} value={counts.inProgress} to="/admin/orders" />
-          <Tile label={t('stats.delivered')} value={counts.delivered} to="/admin/orders" />
-          <Tile label={t('stats.cancelled')} value={counts.cancelled} to="/admin/orders" />
-          <Tile label={t('stats.returned')} value={counts.returned} tone={counts.returned > 0 ? 'bad' : undefined} to="/admin/orders" />
+          {[
+            ['pending', counts.pending, counts.pending > 0 ? 'good' : undefined],
+            ['inProgress', counts.inProgress, undefined],
+            ['delivered', counts.delivered, undefined],
+            ['cancelled', counts.cancelled, undefined],
+            ['returned', counts.returned, counts.returned > 0 ? 'bad' : undefined],
+          ].map(([key, value, tone]) => (
+            <Tile
+              key={key}
+              label={t(`stats.${key}`)}
+              value={value}
+              tone={tone}
+              active={statusFilter === key}
+              onSelect={() => pickStatus(key)}
+            />
+          ))}
         </div>
       </section>
 
@@ -147,7 +182,7 @@ export default function DashboardStats() {
               <option value="all">{t('pnl.allTime')}</option>
             </select>
           </div>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
             <Tile label={t('stats.sales')} value={money(sales.revenue)} />
             <Tile label={t('stats.ordersPlaced')} value={stats.ordersInPeriod} />
             <Tile label={t('pnl.grossProfit')} value={money(sales.grossProfit)} tone={sales.grossProfit >= 0 ? 'good' : 'bad'} />
@@ -172,7 +207,7 @@ export default function DashboardStats() {
       {showStock && (
         <section>
           <h2 className="font-display text-lg font-medium">{t('stats.inventory')}</h2>
-          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+          <div className={'mt-3 grid grid-cols-2 gap-3 ' + (canSeeCosts(role) ? 'sm:grid-cols-3' : 'sm:grid-cols-2')}>
             <Tile label={t('stats.units')} value={inventory.units} />
             {canSeeCosts(role) && (
               <Tile
@@ -205,21 +240,32 @@ export default function DashboardStats() {
         </section>
       )}
 
-      {/* ----- latest orders ----- */}
+      {/* ----- latest orders (or the orders of the status chosen above) ----- */}
       <section>
-        <div className="flex items-center justify-between">
-          <h2 className="font-display text-lg font-medium">{t('stats.recent')}</h2>
-          {recent.length > 0 && (
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h2 className="font-display text-lg font-medium" data-orders-title>
+            {statusFilter ? t('stats.filteredTitle', { status: t(`stats.${statusFilter}`) }) : t('stats.recent')}
+          </h2>
+          {(statusFilter ? shownTotal > 0 : recent.length > 0) && (
             <Link to="/admin/orders" className="text-sm text-brass hover:underline">
               {t('stats.viewAll')}
             </Link>
           )}
         </div>
-        {recent.length === 0 ? (
-          <p className="mt-3 text-sm text-ink-soft">{t('stats.noOrders')}</p>
+        {statusFilter && (
+          <p className="mt-2 flex flex-wrap items-center gap-3 text-sm text-ink-soft" data-filter-on role="status">
+            <span>{t('stats.filterOn', { status: t(`stats.${statusFilter}`) })}</span>
+            {shownTotal > shownList.length && <span>{t('stats.showingOf', { shown: shownList.length, total: shownTotal })}</span>}
+            <button type="button" onClick={() => setStatusFilter('')} className="min-h-[44px] px-1 text-brass underline" data-filter-clear>
+              {t('stats.filterClear')}
+            </button>
+          </p>
+        )}
+        {shownList.length === 0 ? (
+          <p className="mt-3 text-sm text-ink-soft">{statusFilter ? t('stats.filterEmpty') : t('stats.noOrders')}</p>
         ) : (
-          <div className="mt-3 divide-y divide-ink/10 rounded-md border border-ink/10 bg-white">
-            {recent.map((o) => (
+          <div className="mt-3 divide-y divide-ink/10 rounded-md border border-ink/10 bg-white" data-orders-list>
+            {shownList.map((o) => (
               <Link
                 key={o.id}
                 to="/admin/orders"

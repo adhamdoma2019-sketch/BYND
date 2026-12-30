@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { listStorefrontProducts } from '../../firebase/products.service';
 import { useLanguage } from '../../context/LanguageContext';
@@ -11,7 +11,8 @@ import CartDrawer from '../../components/storefront/CartDrawer';
 import AddedToast from '../../components/storefront/AddedToast';
 import ProductGrid, { ProductGridSkeleton, ProductsLoadError } from '../../components/storefront/ProductGrid';
 import { usePageMeta } from '../../utils/usePageMeta';
-import { SORT_MODES, sortProducts, categoriesOf, filterByCategory } from '../../utils/productList';
+import { SORT_MODES, sortProducts, categoriesOf, filterByCategory, paginate, cleanPageNumber } from '../../utils/productList';
+import Pager from '../../components/storefront/Pager';
 import { shopPath } from '../../utils/shopPaths';
 
 // Update 42: ALL the shop's products on their own page (/store/<shop>/products).
@@ -27,6 +28,9 @@ export default function ProductsPage() {
   const [state, setState] = useState('loading'); // loading | ready | failed
   const [sort, setSort] = useState('featured');
   const [category, setCategory] = useState(''); // '' = all
+  // Update 82: the page is in the address (?page=2), so the back button, a bookmark and a shared link all work.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const wantedPage = cleanPageNumber(searchParams.get('page'));
   const [cartOpen, setCartOpen] = useState(false);
   const [added, setAdded] = useState(0); // counts adds: the "Added to cart" note shows after each one
 
@@ -56,7 +60,17 @@ export default function ProductsPage() {
   // Chips only when the shop really uses at least two categories; a stale choice falls back to "All".
   const activeCategory = categories.length > 1 && categories.some((c) => c.key === category) ? category : '';
   const filtered = useMemo(() => filterByCategory(products, activeCategory), [products, activeCategory]);
-  const shown = useMemo(() => sortProducts(filtered, sort), [filtered, sort]);
+  const sorted = useMemo(() => sortProducts(filtered, sort), [filtered, sort]);
+  const paged = useMemo(() => paginate(sorted, wantedPage), [sorted, wantedPage]);
+  const shown = paged.items;
+  // another sort or category starts again on page 1
+  const backToFirstPage = () => {
+    if (searchParams.has('page')) setSearchParams({}, { replace: true });
+  };
+  // a new page starts at the top of the list (the browser keeps the old scroll position otherwise)
+  useEffect(() => {
+    if (state === 'ready' && wantedPage > 1) document.getElementById('products-grid')?.scrollIntoView?.({ block: 'start' });
+  }, [wantedPage, state]);
 
   return (
     <div className="min-h-screen">
@@ -86,7 +100,10 @@ export default function ProductsPage() {
               <span>{t('storefront.sortBy')}</span>
               <select
                 value={sort}
-                onChange={(e) => setSort(SORT_MODES.includes(e.target.value) ? e.target.value : 'featured')}
+                onChange={(e) => {
+                  setSort(SORT_MODES.includes(e.target.value) ? e.target.value : 'featured');
+                  backToFirstPage();
+                }}
                 className="rounded border border-ink/15 bg-paper px-3 py-2 text-sm text-ink focus:border-brass focus:outline-none"
               >
                 {SORT_MODES.map((m) => (
@@ -106,7 +123,10 @@ export default function ProductsPage() {
                 key={c.key || 'all'}
                 type="button"
                 aria-pressed={activeCategory === c.key}
-                onClick={() => setCategory(c.key)}
+                onClick={() => {
+                  setCategory(c.key);
+                  backToFirstPage();
+                }}
                 className={
                   'min-h-[44px] rounded-full border px-4 text-sm transition ' +
                   (activeCategory === c.key
@@ -136,13 +156,16 @@ export default function ProductsPage() {
           )}
 
           {state === 'ready' && products.length > 0 && (
-            <ProductGrid
-              products={shown}
-              onAddToCart={(prod) => {
-                addItem(prod, 1);
-                setAdded((n) => n + 1);
-              }}
-            />
+            <div id="products-grid" className="scroll-mt-24">
+              <ProductGrid
+                products={shown}
+                onAddToCart={(prod) => {
+                  addItem(prod, 1);
+                  setAdded((n) => n + 1);
+                }}
+              />
+              <Pager page={paged.page} pages={paged.pages} />
+            </div>
           )}
         </div>
       </main>

@@ -98,7 +98,7 @@ export default function Activity() {
       ) : shown.length === 0 ? (
         <p className="text-ink-soft">{t('audit.none')}</p>
       ) : (
-        <div className="max-w-3xl divide-y divide-ink/10 rounded-md border border-ink/10 bg-white">
+        <div className="max-w-6xl divide-y divide-ink/10 rounded-md border border-ink/10 bg-white">
           {shown.map((e) => (
             <div key={e.id} className="px-4 py-3">
               <p className="text-sm">

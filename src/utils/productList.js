@@ -134,3 +134,39 @@ export function sortProducts(products, mode = 'featured') {
   });
   return indexed.map((x) => x.p);
 }
+
+// ---------- Update 82: pages on the Products page ----------
+// How many products are on one page of the Products page. ONE place to change it.
+export const PRODUCTS_PER_PAGE = 12;
+
+// The page number from the address (?page=2): a whole number from 1 to the last page; anything else = page 1.
+export function cleanPageNumber(value, pages = Infinity) {
+  const n = Number(value);
+  if (!Number.isInteger(n) || n < 1) return 1;
+  return Math.min(n, Math.max(1, pages));
+}
+
+// Cuts a list into pages. { items: the products of this page, page, pages, total }
+export function paginate(list, page = 1, size = PRODUCTS_PER_PAGE) {
+  const all = Array.isArray(list) ? list : [];
+  const per = Math.max(1, Math.floor(Number(size)) || PRODUCTS_PER_PAGE);
+  const pages = Math.max(1, Math.ceil(all.length / per));
+  const current = cleanPageNumber(page, pages);
+  return { items: all.slice((current - 1) * per, current * per), page: current, pages, total: all.length };
+}
+
+// The numbers shown in the pager: every page when there are few, otherwise the first, the last, the current one and its
+// neighbours, with '...' where pages are left out. Example (page 5 of 10): 1 ... 4 5 6 ... 10
+export function pagerItems(page, pages) {
+  if (pages <= 7) return Array.from({ length: pages }, (_, i) => i + 1);
+  const keep = new Set([1, pages, page - 1, page, page + 1]);
+  if (page <= 3) [2, 3, 4].forEach((n) => keep.add(n));
+  if (page >= pages - 2) [pages - 1, pages - 2, pages - 3].forEach((n) => keep.add(n));
+  const sorted = [...keep].filter((n) => n >= 1 && n <= pages).sort((a, b) => a - b);
+  const out = [];
+  sorted.forEach((n, i) => {
+    if (i > 0 && n - sorted[i - 1] > 1) out.push('gap');
+    out.push(n);
+  });
+  return out;
+}

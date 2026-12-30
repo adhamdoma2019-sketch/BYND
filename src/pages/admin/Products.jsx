@@ -1081,7 +1081,7 @@ export default function Products() {
           {products.map((p, index) => (
             <div
               key={p.id}
-              className="rounded-md border border-ink/10 bg-white p-4"
+              className="flex flex-col rounded-md border border-ink/10 bg-white p-4"
             >
               {p.imageUrl ? (
                 // Update 75: the same resized, compressed copy the shop uses (about 12 KB, not the 100 KB original);
@@ -1102,7 +1102,7 @@ export default function Products() {
                   {t('products.noImage')}
                 </div>
               )}
-              <div className="flex items-start justify-between">
+              <div className="flex flex-1 items-start justify-between">
                 <div>
                   <p className="font-medium">{p.name?.[language] || p.name?.en}</p>
                   <p className="text-sm text-ink-soft">

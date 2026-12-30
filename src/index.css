@@ -132,6 +132,30 @@ html.theme-store[dir='rtl'] .font-display {
   }
 }
 
+/* Update 82: product cards change smoothly (0.5 s, ease-out) when the pointer moves from one card to another.
+   Only on devices that can hover (not on a touch screen); switched off by the reduced-motion rule. */
+.product-card {
+  transition: border-color 0.5s ease-out, box-shadow 0.5s ease-out;
+}
+.product-card .card-img {
+  transition: transform 0.5s ease-out;
+}
+@media (hover: hover) and (pointer: fine) {
+  .product-card:hover {
+    border-color: rgb(var(--brass) / 0.6);
+    box-shadow: 0 10px 28px -12px rgb(0 0 0 / 0.35);
+  }
+  .product-card:hover .card-img {
+    transform: scale(1.03);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .product-card,
+  .product-card .card-img {
+    transition: none;
+  }
+}
+
 /* Design step 5: small touches of motion (all switched off by the reduced-motion rule above). */
 @keyframes toastIn { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 .toast-in { animation: toastIn 0.22s ease-out; }

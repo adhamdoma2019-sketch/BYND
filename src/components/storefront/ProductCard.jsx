@@ -1,4 +1,4 @@
-import { Link, useParams, useNavigate } from 'react-router-dom';
+import { Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../context/LanguageContext';
 import { formatPrice } from '../../utils/format';
@@ -13,7 +13,6 @@ export default function ProductCard({ product, onAddToCart }) {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const slug = useShopSlug();
-  const navigate = useNavigate();
 
   const name = product.name?.[language] || product.name?.en;
   const status = productStatus(product); // comingSoon / preorder / madeToOrder / soldOut / inStock
@@ -22,9 +21,29 @@ export default function ProductCard({ product, onAddToCart }) {
   const shown = cardPrice(product);
   const productUrl = shopPath(slug, `/product/${product.id}`);
 
+  // Update 82: the whole card opens the product. The product NAME is the one real link (it names the card for keyboards
+  // and screen readers) and a stretched ::after covers the whole card, so a click anywhere opens the product. The big
+  // button at the bottom looks exactly as before: for a product with options / not buyable it is a plain element (the
+  // card link does the work); only the quick "Add to cart" stays a real button, lifted above the stretched link.
+  const needsPage = hasOptions(product) || !buyable;
+  const buttonLabel =
+    status === 'comingSoon'
+      ? t('storefront.comingSoon')
+      : status === 'soldOut'
+        ? t('storefront.outOfStock')
+        : hasOptions(product)
+          ? t('storefront.selectOptions')
+          : status === 'preorder'
+            ? t('storefront.preorderNow')
+            : status === 'madeToOrder'
+              ? t('storefront.madeToOrderNow')
+              : t('storefront.addToCart');
+  const buttonLook =
+    'mt-auto flex min-h-[44px] items-center justify-center rounded bg-ink py-2.5 text-sm font-semibold uppercase tracking-wider text-paper transition';
+
   return (
-    <div className="group flex flex-col overflow-hidden rounded-md border border-ink/10 bg-white p-3 transition hover:border-brass/60">
-      <Link to={productUrl} className="relative block overflow-hidden rounded bg-paper-dim">
+    <div className="product-card group relative flex flex-col overflow-hidden rounded-md border border-ink/10 bg-white p-3 [&:has(a:focus-visible)]:border-brass">
+      <div className="relative block overflow-hidden rounded bg-paper-dim" aria-hidden="true">
         {product.imageUrl ? (
           <FadeImage
             src={optimizedImage(product.imageUrl, 700)}
@@ -33,7 +52,7 @@ export default function ProductCard({ product, onAddToCart }) {
             alt={name}
             loading="lazy"
             decoding="async"
-            className="mb-3 aspect-square w-full rounded object-cover transition duration-500 group-hover:scale-[1.03]"
+            className="card-img mb-3 aspect-square w-full rounded object-cover"
           />
         ) : (
           <div className="mb-3 flex aspect-square w-full items-center justify-center rounded bg-paper-dim text-sm text-ink-faint">
@@ -45,10 +64,14 @@ export default function ProductCard({ product, onAddToCart }) {
             {t(`storefront.${status}`)}
           </span>
         )}
-      </Link>
+      </div>
 
       <h3 className="font-display px-1 text-lg font-semibold">
-        <Link to={productUrl} className="inline-flex min-h-[44px] items-center hover:text-brass-dark">
+        <Link
+          to={productUrl}
+          className="inline-flex min-h-[44px] items-center after:absolute after:inset-0 after:z-0 after:content-[''] group-hover:text-brass-dark"
+          data-card-link
+        >
           {name}
         </Link>
       </h3>
@@ -67,24 +90,27 @@ export default function ProductCard({ product, onAddToCart }) {
           : null}
       </p>
 
-      <button
-        // Products with options (color, extension...) are configured on their own page.
-        onClick={() => (hasOptions(product) ? navigate(productUrl) : onAddToCart(product))}
-        disabled={!buyable}
-        className="mt-auto min-h-[44px] rounded bg-ink py-2.5 text-sm font-semibold uppercase tracking-wider text-paper transition hover:bg-brass hover:text-on-brass disabled:cursor-not-allowed disabled:bg-paper-dim disabled:text-ink-faint"
-      >
-        {status === 'comingSoon'
-          ? t('storefront.comingSoon')
-          : status === 'soldOut'
-            ? t('storefront.outOfStock')
-            : hasOptions(product)
-              ? t('storefront.selectOptions')
-              : status === 'preorder'
-                ? t('storefront.preorderNow')
-                : status === 'madeToOrder'
-                  ? t('storefront.madeToOrderNow')
-                  : t('storefront.addToCart')}
-      </button>
+      {needsPage ? (
+        <span
+          aria-hidden="true"
+          className={
+            buttonLook +
+            (buyable ? ' group-hover:bg-brass group-hover:text-on-brass' : ' cursor-not-allowed bg-paper-dim text-ink-faint')
+          }
+          data-card-button
+        >
+          {buttonLabel}
+        </span>
+      ) : (
+        <button
+          type="button"
+          onClick={() => onAddToCart(product)}
+          className={buttonLook + ' relative z-10 hover:bg-brass hover:text-on-brass'}
+          data-card-button
+        >
+          {buttonLabel}
+        </button>
+      )}
     </div>
   );
 }
