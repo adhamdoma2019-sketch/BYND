@@ -67,9 +67,9 @@ ok('Products page order number: numbered first, the others in list order, sold-o
 // 6. the menu
 // (drawn in menu-and-typing.mjs: exactly Home, Products, Track my order)
 const menu = read('src/components/storefront/StorefrontMenu.jsx');
-assert.ok(!/policies\.|menu\.chat|menu\.info|availablePolicyPages/.test(menu));
+// (update 81 puts the small section back: see tests/update81.mjs)
 assert.match(read('src/components/storefront/StorefrontFooter.jsx'), /availablePolicyPages\(tenant, language\)/);
-ok('menu = Home, Products, Track my order; About us and the other small links stay in the footer');
+ok('the footer keeps listing every written text page (the menu part of this point was changed by update 81)');
 
 // 7. no delivery line
 assert.deepEqual(trustItems({ shipping: { zones: [{ price: 70 }] } }, { hasReturns: true, hasWhatsapp: true }).map((i) => i.id), ['cash', 'returns', 'whatsapp']);

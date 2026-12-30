@@ -4,16 +4,25 @@ import { Link, useLocation } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { useLanguage } from '../../context/LanguageContext';
 import { shopBase, shopPath } from '../../utils/shopPaths';
+import { contactLinks } from '../../utils/contact';
+import { availablePolicyPages } from '../../utils/storefront';
 
-// Update 36: the shop's menu. A button in the top bar opens a panel with the three places a visitor looks for:
-// Home, Products and Track my order. Update 79: About us, the text pages and WhatsApp are NOT here any more:
-// they sit with the other small links in the footer.
+// Update 36: the shop's menu. A button in the top bar opens a panel. The three places a visitor looks for are the big
+// entries: Home, Products and Track my order (update 79). Update 81 puts the small section back under a thin divider:
+// the written pages (About us first, then privacy, returns, ...) as small light links, and the WhatsApp link (only when
+// the shop gave a number). Every entry exists because the shop has it.
 export function MenuPanel({ tenant, onClose, closeRef }) {
   const { t } = useTranslation();
   const { language } = useLanguage();
   const { pathname } = useLocation();
   const base = shopBase(tenant.slug);
   const shopName = tenant.name?.[language] || tenant.name?.en || tenant.slug;
+
+  const pages = availablePolicyPages(tenant, language);
+  const links = contactLinks(tenant.contact, {
+    countryCode: tenant.defaultCountryCode || '20',
+    message: t('contact.whatsappHello', { shop: shopName }),
+  });
 
   const isHome = pathname === base || pathname === `${base}/`;
   const item = (active) =>
@@ -65,8 +74,34 @@ export function MenuPanel({ tenant, onClose, closeRef }) {
           >
             {t('track.footerLink')}
           </Link>
+
+          {pages.length > 0 && (
+            <div className="mt-4 border-t border-ink/10 pt-4">
+              <p className="px-3 pb-1 text-xs uppercase tracking-wider text-ink-faint">{t('menu.info')}</p>
+              {pages.map((id) => (
+                <Link
+                  key={id}
+                  to={`${base}/page/${id}`}
+                  onClick={onClose}
+                  className={'flex min-h-[44px] items-center rounded px-3 text-sm transition hover:bg-paper-dim ' + (pathname === `${base}/page/${id}` ? 'font-semibold text-brass-dark' : 'text-ink-soft')}
+                >
+                  {t(`policies.${id}`)}
+                </Link>
+              ))}
+            </div>
+          )}
         </nav>
 
+        {links.whatsapp && (
+          <a
+            href={links.whatsapp}
+            target="_blank"
+            rel="noreferrer"
+            className="mt-4 block rounded border border-ink/15 py-3 text-center text-sm font-semibold transition hover:border-brass hover:text-brass-dark"
+          >
+            {t('menu.chat')}
+          </a>
+        )}
       </div>
     </div>
   );

@@ -97,12 +97,16 @@ assert.ok(!bare.includes('policies.about'), 'no About link until the shop wrote 
 assert.ok(!bare.includes('menu.chat'), 'no WhatsApp entry without a number');
 assert.match(bare, /aria-modal="true"/); assert.match(bare, /menu\.close/); assert.match(bare, /start-0/);       // logical side: works in Arabic too
 const full = draw({ ...shop, contact: { whatsapp: '01000000000' } });
-// update 79: whatever the shop has, the menu holds ONLY Home, Products and Track my order (About + the other text pages + WhatsApp are in the footer)
+// update 79: three big entries (Home, Products, Track my order). update 81: the small section is back under them.
+const at = (needle) => full.indexOf(needle);
 assert.match(full, /menu\.home/); assert.match(full, /menu\.products/); assert.match(full, /track\.footerLink/);
-for (const gone of ['policies.about', 'policies.terms', 'menu.info', 'menu.chat', 'wa.me', '/page/about']) assert.ok(!full.includes(gone), 'not in the menu any more: ' + gone);
-assert.equal((full.match(/<a /g) || []).length, 3, 'exactly three links');
+for (const there of ['policies.about', 'policies.terms', 'menu.info', 'menu.chat', 'wa.me', '/page/about']) assert.ok(full.includes(there), 'in the small section: ' + there);
+assert.ok(at('menu.home') < at('menu.products') && at('menu.products') < at('track.footerLink'), 'the three big entries first');
+assert.ok(at('track.footerLink') < at('border-t border-ink/10') && at('border-t border-ink/10') < at('menu.info') && at('menu.info') < at('policies.about') && at('policies.about') < at('menu.chat'), 'then a thin divider, the small heading, the links, WhatsApp last');
+assert.equal((full.match(/text-lg font-display/g) || []).length, 3, 'only three big entries');
+assert.ok(!bare.includes('border-t border-ink/10'), 'a shop with no written pages and no WhatsApp has no divider');
 assert.match(draw({ slug: 'bynd', name: { en: 'BYND' } }, '/store/bynd/track'), /aria-current="page"[^>]*>track\.footerLink|track\.footerLink/);
 const onHome = draw({ slug: 'bynd', name: { en: 'BYND' } }, '/store/bynd'); assert.match(onHome, /aria-current="page"/);
-ok('the menu lists only Home, Products and Track my order (update 79); the current page is marked');
+ok('the menu: Home, Products, Track my order, then (update 81) a thin divider, a small heading, the written pages (About us first) and WhatsApp; the current page is marked');
 
 console.log(`ALL ${n} MENU-AND-TYPING CHECKS PASSED`);
