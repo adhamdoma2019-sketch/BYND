@@ -136,7 +136,7 @@ export default function Team() {
 
       {/* ---------- link to send to a person ---------- */}
       {link && (
-        <div className="mb-8 max-w-2xl rounded-md border border-sage/40 bg-sage/10 p-4 text-sm">
+        <div className="mb-8 rounded-md border border-sage/40 bg-sage/10 p-4 text-sm">
           <p className="font-medium text-sage-dark">{t('team.linkTitle', { name: link.name })}</p>
           <p className="mt-1 text-ink-soft">{t('team.linkHelp', { name: link.name })}</p>
           <p className="mt-3 break-all rounded border border-ink/10 bg-white p-2 text-xs" dir="ltr">
@@ -244,7 +244,7 @@ export default function Team() {
       {/* ---------- add a person ---------- */}
       <form
         onSubmit={handleAdd}
-        className="mt-8 grid max-w-4xl gap-4 rounded-md border border-ink/10 bg-paper-soft p-6 sm:grid-cols-2 lg:grid-cols-3"
+        className="mt-8 grid gap-4 rounded-md border border-ink/10 bg-paper-soft p-6 sm:grid-cols-2 lg:grid-cols-3"
       >
         <h2 className="col-span-full font-display text-lg font-medium">{t('team.addTitle')}</h2>
         <label className="text-sm text-ink-soft">

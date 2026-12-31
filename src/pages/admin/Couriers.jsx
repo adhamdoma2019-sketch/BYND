@@ -228,7 +228,7 @@ export default function Couriers() {
       {editingId !== null && (
         <form
           onSubmit={handleSave}
-          className="mb-8 max-w-4xl space-y-4 rounded-md border border-ink/10 bg-white p-5"
+          className="mb-8 space-y-4 rounded-md border border-ink/10 bg-white p-5"
         >
           <h2 className="font-display text-lg font-medium">
             {editingId === 'new' ? t('couriers.addTitle') : t('couriers.editTitle')}
@@ -354,7 +354,7 @@ export default function Couriers() {
       )}
 
       {!loading && couriers.length > 0 && (
-        <section className="mb-8 max-w-6xl rounded-md border border-ink/10 bg-white p-5">
+        <section className="mb-8 rounded-md border border-ink/10 bg-white p-5">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
               <h2 className="font-display text-lg font-medium">{t('couriers.dayTitle')}</h2>
@@ -438,7 +438,13 @@ export default function Couriers() {
       ) : couriers.length === 0 ? (
         <p className="text-ink-soft">{t('couriers.none')}</p>
       ) : (
-        <div className="grid max-w-6xl gap-4 lg:grid-cols-2">
+        <div
+          className={
+            // one courier = one card across the whole width; two or more = two columns, and an odd last card runs across both
+            'grid gap-4 ' + (couriers.length > 1 ? 'lg:grid-cols-2 lg:[&>*:last-child:nth-child(odd)]:col-span-2' : '')
+          }
+          data-couriers-grid
+        >
           {couriers.map((c) => {
             const s = courierStatement(c.id, orders, settlements);
             const mine = settlements.filter((x) => x.courierId === c.id);

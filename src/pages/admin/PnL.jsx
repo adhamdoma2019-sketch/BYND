@@ -69,7 +69,7 @@ export default function PnL() {
   return (
     <div className="min-h-screen px-6 py-10">
       <AdminTopBar />
-      <div className="mb-8 flex flex-wrap items-center justify-between gap-4">
+      <div className="mb-8 flex flex-wrap items-center gap-x-6 gap-y-3">
         <h1 className="font-display text-2xl font-semibold">{t('pnl.title')}</h1>
         <label className="text-sm text-ink-soft">
           {t('pnl.period')}{' '}
@@ -91,7 +91,7 @@ export default function PnL() {
         <LoadError onRetry={() => setReloadKey((k) => k + 1)} />
       ) : (
         <>
-          <div className="grid max-w-5xl items-start gap-4 lg:grid-cols-2">
+          <div className="grid items-stretch gap-4 lg:grid-cols-2">
           <div className="space-y-4 rounded-md border border-ink/10 bg-white p-6">
             <Row label={t('pnl.revenue')} value={money(r.revenue)} tone="good" />
             <Row
@@ -124,7 +124,7 @@ export default function PnL() {
               tone={r.netProfit >= 0 ? 'good' : 'bad'}
             />
           </div>
-            <div className="space-y-4">
+            <div className="flex flex-col gap-4 rounded-md border border-ink/10 bg-paper-soft p-6" data-pnl-notes>
           {r.ordersMissingCost > 0 && (
             <p className="rounded border border-brass/30 bg-brass/10 px-3 py-2 text-sm text-brass-dark">
               {t('pnl.missingCost', { n: r.ordersMissingCost })}
@@ -143,7 +143,7 @@ export default function PnL() {
             <p className="text-sm text-ink-faint">{t('pnl.courierNote')}</p>
           )}
 
-          <p className="text-sm text-ink-faint">{t('pnl.note')}</p>
+          <p className="mt-auto pt-2 text-sm text-ink-faint">{t('pnl.note')}</p>
             </div>
           </div>
         </>

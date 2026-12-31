@@ -415,7 +415,7 @@ export default function Products() {
         <div className="mb-8 flex items-start gap-8">
         <form
           onSubmit={handleSave}
-          className="grid min-w-0 max-w-2xl flex-1 gap-4 rounded-md border border-ink/10 bg-paper-soft p-6 sm:grid-cols-2"
+          className="grid min-w-0 flex-1 gap-4 rounded-md border border-ink/10 bg-paper-soft p-6 sm:grid-cols-2"
         >
           <h2 className="col-span-full font-display text-lg font-medium">
             {editingId === 'new' ? t('products.addTitle') : t('products.editTitle')}

@@ -126,7 +126,7 @@ export default function PromoCodes() {
 
       <form
         onSubmit={handleCreate}
-        className="mb-8 grid max-w-5xl gap-4 rounded-md border border-ink/10 bg-paper-soft p-6 sm:grid-cols-2 lg:grid-cols-3"
+        className="mb-8 grid gap-4 rounded-md border border-ink/10 bg-paper-soft p-6 sm:grid-cols-2 lg:grid-cols-3"
       >
         <label className="text-sm text-ink-soft">
           {t('promos.code')}

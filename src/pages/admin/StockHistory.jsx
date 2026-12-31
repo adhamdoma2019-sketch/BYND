@@ -138,7 +138,7 @@ export default function StockHistory() {
       ) : shown.length === 0 ? (
         <p className="text-ink-soft">{t('stock.none')}</p>
       ) : (
-        <div className="max-w-6xl divide-y divide-ink/10 rounded-md border border-ink/10 bg-white">
+        <div className="divide-y divide-ink/10 rounded-md border border-ink/10 bg-white">
           {shown.map((m) => (
             <div key={m.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 text-sm">
               <div>

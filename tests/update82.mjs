@@ -58,14 +58,11 @@ assert.match(pager, /if \(!\(pages > 1\)\) return null;/); assert.match(pager, /
 for (const k of ['label', 'prev', 'next', 'page']) assert.ok(en.pager[k] && ar.pager[k], 'pager.' + k);
 ok('pages: 12 per page (one constant), the page cut, wrong numbers cleaned, pager numbers with gaps, no pager for one page');
 
-// 6. admin dead space
+// 6. admin dead space (update 83 went further: see tests/update83.mjs)
 const dash = read('src/pages/admin/Dashboard.jsx');
-assert.ok(!/max-w-3xl/.test(dash) && /flex max-w-6xl flex-wrap/.test(dash) && /grow basis-56/.test(dash));
-assert.ok(!/max-w-3xl/.test(read('src/pages/admin/Activity.jsx')) && !/max-w-4xl/.test(read('src/pages/admin/StockHistory.jsx')));
-assert.match(read('src/pages/admin/Couriers.jsx'), /grid max-w-6xl gap-4 lg:grid-cols-2/);
-assert.match(read('src/pages/admin/PnL.jsx'), /grid max-w-5xl items-start gap-4 lg:grid-cols-2/);
+assert.ok(!/max-w-3xl/.test(dash) && /flex flex-wrap gap-4/.test(dash) && /grow basis-56/.test(dash));
 assert.match(read('src/pages/admin/Products.jsx'), /flex flex-col rounded-md border border-ink\/10 bg-white p-4/);
-ok('admin: wide pages use the width (no max-w-3xl strips), card grids have no empty cells, cards in a row are equal height and line up');
+ok('admin: card grids have no empty cells, cards in a row are equal height and line up');
 
 // 7. dashboard filter
 assert.deepEqual(Object.keys(STATUS_FILTERS), ['pending', 'inProgress', 'delivered', 'cancelled', 'returned']);

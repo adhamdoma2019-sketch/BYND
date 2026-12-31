@@ -542,7 +542,7 @@ export default function Settings() {
       </h1>
 
       <div className={showSide ? 'flex items-start gap-8' : ''}>
-      <form onSubmit={handleSave} className="min-w-0 max-w-3xl flex-1 space-y-10">
+      <form onSubmit={handleSave} className="min-w-0 flex-1 space-y-10">
         <div role="tablist" className="-mt-2 flex flex-wrap gap-2 border-b border-ink/10 pb-3">
           {['appearance', 'banner', 'content', 'checkout', 'shipping', 'contact', 'alerts', 'backup'].map((name) => (
             <button

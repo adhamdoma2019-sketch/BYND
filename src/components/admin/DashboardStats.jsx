@@ -119,7 +119,7 @@ export default function DashboardStats() {
       : '';
 
   return (
-    <div className="mt-6 max-w-6xl space-y-8">
+    <div className="mt-6 space-y-8">
       {backupDue && (
         <Link
           to="/admin/settings"

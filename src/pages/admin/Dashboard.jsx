@@ -56,7 +56,7 @@ export default function Dashboard() {
 
             <DashboardStats />
 
-            <div className="mt-8 flex max-w-6xl flex-wrap gap-4">
+            <div className="mt-8 flex flex-wrap gap-4">
               {[
                 ['orders', '/admin/orders', t('admin.orders'), t('dash.ordersDesc')],
                 ['products', '/admin/products', t('admin.products'), t('dash.productsDesc')],
