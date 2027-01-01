@@ -142,6 +142,7 @@ export default function Hero({
               <div className={card ? 'max-w-2xl rounded-lg bg-black/60 p-5 sm:p-8' : ''}>
                 {slide.headline && (
                   <h1
+                    dir="auto"
                     className={
                       'font-display max-w-3xl font-bold leading-[1.05] tracking-tight text-[#fff] ' +
                       (card ? 'text-3xl sm:text-5xl' : 'text-4xl sm:text-6xl lg:text-7xl')
