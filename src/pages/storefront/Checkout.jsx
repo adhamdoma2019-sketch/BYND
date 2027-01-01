@@ -441,17 +441,6 @@ export default function Checkout() {
             <span className={waitingForFee ? 'opacity-60' : undefined}>{shippingValue}</span>
           </div>
         )}
-        <div
-          className={
-            'flex justify-between text-sm font-semibold ' +
-            (hasAreas && chosenZone ? 'pt-1' : 'mt-2 border-t border-ink/10 pt-2')
-          }
-          data-checkout-top-total
-          aria-live="polite"
-        >
-          <span>{t('checkout.total')}</span>
-          <span className={waitingForFee ? 'opacity-60' : undefined}>{money(shown.total)}</span>
-        </div>
         {hasAreas && !chosenZone && (
           <p className="mt-1 text-xs text-ink-soft" data-fee-hint>
             {t(choices.governorates.length > 0 ? 'checkout.chooseGovernorateForFee' : 'checkout.chooseAreaForFee')}

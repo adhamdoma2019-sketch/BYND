@@ -61,12 +61,12 @@ ok('empty cart: slim header, "cart is empty", a way back, no form');
 
 // 2. normal order, one delivery area
 h = draw([line()]);
-assert.match(h, /<form/); assert.match(h, /checkout\.title/); assert.match(h, /data-checkout-top-total/); assert.match(h, /Hexagon × (<!-- -->)?2/);
+assert.match(h, /<form/); assert.match(h, /checkout\.title/); assert.doesNotMatch(h, /data-checkout-top-total/); assert.match(h, /Hexagon × (<!-- -->)?2/);
 assert.match(h, /checkoutFields\.name/); assert.match(h, /checkoutFields\.phone/); assert.match(h, /<input[^>]*type="tel"[^>]*dir="ltr"|<input[^>]*dir="ltr"[^>]*type="tel"/);
 assert.match(h, /<button type="submit"[^>]*>checkout\.placeOrder<\/button>/); assert.doesNotMatch(h, /<button type="submit" disabled/);
 assert.match(h, /checkout\.cod/); assert.match(h, /400/, 'the total of 2 x 200 is shown');
 assert.match(h, /<option value="z:z1" selected/, 'one active area is pre-selected');
-ok('normal order: form, top total, name / phone boxes (phone typed left-to-right), COD line, Place order enabled, the only area pre-selected');
+ok('normal order: form, one total at the bottom, name / phone boxes (phone typed left-to-right), COD line, Place order enabled, the only area pre-selected');
 
 // 3. several areas -> nothing pre-selected; an inactive area is not offered
 h = draw([line()], shop({ shipping: { zones: [zone('z1'), zone('z2'), zone('z3', 10, { active: false })] } }));
@@ -182,17 +182,17 @@ for (const text of [...govOptions, ...optionTexts(draw([line()], two), 'z:')]) a
 assert.doesNotMatch(draw([line()], gov), /<option[^>]*>[^<]*(EGP|—)/, 'no option anywhere shows a price');
 ok('update 67: the dropdown shows names only (no price) in English and in Arabic, for governorates and for plain areas');
 
-const topCard = (html) => html.slice(html.indexOf('data-checkout-top-shipping') - 60, html.indexOf('data-checkout-top-total') + 160);
+const topCard = (html) => html.slice(html.indexOf('data-checkout-top-shipping') - 60, html.indexOf('<form'));
 const answer = { subtotal: 400, discount: 0, shippingFee: 50, total: 450 };
 h = draw([line()], shop(), 'en', answer);
-assert.ok(h.indexOf('data-checkout-top-shipping') > 0 && h.indexOf('data-checkout-top-shipping') < h.indexOf('data-checkout-top-total') && h.indexOf('data-checkout-top-total') < h.indexOf('<form'),
-  'in the order summary (above the form): shipping row, then total');
-assert.match(topCard(h), /checkout\.shippingTo\{Zone z1\}/); assert.match(topCard(h), /50/); assert.match(topCard(h), /450/);
+assert.ok(h.indexOf('data-checkout-top-shipping') > 0 && h.indexOf('data-checkout-top-shipping') < h.indexOf('<form'), 'shipping row above the form');
+assert.doesNotMatch(h, /data-checkout-top-total/, 'update 87: the total is shown once, at the bottom');
+assert.match(topCard(h), /checkout\.shippingTo\{Zone z1\}/); assert.match(topCard(h), /50/);
 assert.match(totalsBox(h), /checkout\.shippingTo\{Zone z1\}<\/span><span>[^<]*50/); assert.match(totalsBox(h), /450/);
-assert.match(h, /data-checkout-top-shipping[^>]*aria-live="polite"/); assert.match(h, /data-checkout-top-total[^>]*/);
-h = draw([line()], shop(), 'en', { ...answer, shippingFee: 0, total: 400 }); assert.match(topCard(h), /checkout\.free/); assert.match(topCard(h), /400/);
+assert.match(h, /data-checkout-top-shipping[^>]*aria-live="polite"/);
+h = draw([line()], shop(), 'en', { ...answer, shippingFee: 0, total: 400 }); assert.match(topCard(h), /checkout\.free/); assert.match(totalsBox(h), /400/);
 h = draw([line()], shop(), 'ar', answer); assert.match(topCard(h), /checkout\.shippingTo\{منطقة z1\}/);
-ok('update 67: after the area is chosen the order summary shows "Shipping to <place>", the fee (or Free) and the updated total, above the form and again in the totals box; Arabic uses the Arabic place name');
+ok('update 67 + 87: after the area is chosen the order summary shows "Shipping to <place>" and the fee; the total is in the totals box only; Arabic uses the Arabic place name');
 
 h = draw([line()], two, 'en', answer, false, 'z2|');
 assert.doesNotMatch(h, /data-checkout-top-shipping/, 'two areas, none chosen: no shipping row yet');
@@ -200,7 +200,7 @@ assert.match(h, /data-fee-hint[^>]*>checkout\.chooseAreaForFee</);
 h = draw([line()], gov); assert.match(h, /data-fee-hint[^>]*>checkout\.chooseGovernorateForFee</, 'governorate shops say "choose your governorate"');
 h = draw([line()], shop(), 'en', answer, false, 'z2|');
 assert.match(topCard(h), /checkout\.shippingTo\{Zone z1\}<\/span><span class="opacity-60">—<\/span>/, 'an answer worked out for ANOTHER area is never shown as this area\'s fee');
-assert.doesNotMatch(topCard(h).split('data-checkout-top-total')[0], /50/);
+assert.doesNotMatch(topCard(h), /50/);
 h = draw([line()], shop({ shipping: { zones: [zone('z1', 50, { governorates: ['cairo'] })] } }), 'en', answer, false, 'z1|cairo');
 assert.match(topCard(h), /checkout\.shippingTo\{governorates\.cairo\}/, 'the governorate name is the place when a governorate is chosen');
 ok('update 67: no shipping row before an area is chosen; the hint asks for the governorate; an old answer for another area shows a dash, not a wrong fee');

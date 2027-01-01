@@ -47,7 +47,7 @@ export default function FitHeadline({ text, className = '' }) {
   }, [oneLine]);
 
   return (
-    <h1 ref={ref} className={`whitespace-nowrap ${className}`} data-fit-headline>
+    <h1 ref={ref} className={`whitespace-nowrap rtl:text-right ${className}`} dir="auto" data-fit-headline>
       {oneLine}
     </h1>
   );
