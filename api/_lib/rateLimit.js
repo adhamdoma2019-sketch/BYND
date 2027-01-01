@@ -28,6 +28,9 @@ export const LIMITS = {
   orderPhone: { limit: 5, windowMs: 24 * 60 * 60 * 1000 }, // 5 orders / day / phone number
   promoIp: { limit: 60, windowMs: 10 * 60 * 1000 }, // 60 promo-code checks / 10 min / address
   trackIp: { limit: 15, windowMs: 60 * 60 * 1000 }, // 15 tracking attempts / hour / address
+  // Update 86: price previews. Generous (a checkout asks again on every change, and many phones
+  // share one address); the window is an hour so one address cannot use up the free daily writes.
+  quoteIp: { limit: 120, windowMs: 60 * 60 * 1000 }, // 120 price previews / hour / address
   trackOrder: { limit: 10, windowMs: 60 * 60 * 1000 }, // 10 WRONG tries / hour / order number
 };
 

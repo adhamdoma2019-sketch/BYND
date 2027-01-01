@@ -20,7 +20,7 @@ import OptionSummary from '../../components/storefront/OptionSummary';
 import OrderWalls from '../../components/admin/OrderWalls';
 import { useAudit } from '../../hooks/useAudit';
 import { diffFields } from '../../utils/audit';
-import { canSeeCosts, canCancelOrders, canManageCouriers, canAddSales } from '../../utils/roles';
+import { canSeeCosts, canCancelOrders, canMarkDelivered, canManageCouriers, canAddSales } from '../../utils/roles';
 import { listCouriers, setOrderCourier } from '../../firebase/couriers.service';
 import { feeForZone, courierSnapshot } from '../../utils/couriers';
 import {
@@ -889,7 +889,7 @@ export default function Orders() {
                     })()}
 
                     <div className="mt-4 flex flex-wrap gap-2">
-                      {next && (
+                      {next && (next !== 'delivered' || canMarkDelivered(role)) && (
                         <button
                           onClick={() => handleAdvance(order)}
                           disabled={updatingId === order.id}

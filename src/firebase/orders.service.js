@@ -186,6 +186,20 @@ function writeStockBack(transaction, plan, ctx) {
   });
 }
 
+// The promo code document of an order, or null. Looked up with a query first: reading a
+// missing promo document directly is refused by the rules and would block the cancel.
+async function findPromoRef(order) {
+  if (!order.promo?.code) return null;
+  const found = await getDocs(
+    query(
+      collection(db, 'promoCodes'),
+      where('tenantId', '==', order.tenantId),
+      where('code', '==', order.promo.code)
+    )
+  );
+  return found.docs.length ? doc(db, 'promoCodes', found.docs[0].id) : null;
+}
+
 const labelOf = (order) => order.orderNumberLabel || `#${order.orderNumber}`;
 
 // Cancel an order that has not been delivered yet. Its items go back in stock.
@@ -209,6 +223,14 @@ export async function cancelOrder(orderId, actor) {
     }
 
     const plan = await readStockToRestore(transaction, order);
+    // every read before the first write (the look-up itself is not a transaction read)
+    const promoRef = await findPromoRef(order);
+    const promoSnap = promoRef ? await transaction.get(promoRef) : null;
+    // The cancelled order gives its use of the promo code back.
+    if (promoSnap?.exists()) {
+      const used = Number(promoSnap.data().usedCount) || 0;
+      if (used > 0) transaction.update(promoRef, { usedCount: used - 1 });
+    }
     writeStockBack(transaction, plan, {
       type: 'cancel',
       tenantId: order.tenantId,

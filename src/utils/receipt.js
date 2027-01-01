@@ -67,7 +67,7 @@ export function receiptModel(receipt, { language = 'en', shopName = '', t, track
   }
   rows.push({
     kind: 'pair',
-    label: receipt.zoneName ? `${t('checkout.shipping')} (${receipt.zoneName})` : t('checkout.shipping'),
+    label: pick(receipt.zoneName, language) ? `${t('checkout.shipping')} (${pick(receipt.zoneName, language)})` : t('checkout.shipping'),
     value: receipt.shippingFee > 0 ? money(receipt.shippingFee) : t('checkout.free'),
   });
   rows.push({ kind: 'total', label: t('checkout.total'), value: money(receipt.totalAmount) });

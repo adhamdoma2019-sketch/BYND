@@ -7,6 +7,12 @@ import { validateInput, OrderError } from './_lib/placeOrder.js';
 import { getQuote } from './_lib/quote.js';
 import { clientIp, hashKey, hasRoom, countUse, LIMITS } from './_lib/rateLimit.js';
 
+// Update 86: once an address is over its limit, this server copy remembers it and answers
+// without touching the database at all (a loop must not keep using up the free daily reads).
+const blockedUntil = new Map();
+const BLOCK_MEMORY_MS = 10 * 60 * 1000;
+const tooMany = () => new OrderError(429, 'RATE_LIMITED', 'Too many attempts. Please try again later.');
+
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     res.setHeader('Allow', 'POST');
@@ -23,14 +29,26 @@ export default async function handler(req, res) {
       }
     }
 
+    const ip = hashKey(clientIp(req));
+    if ((blockedUntil.get(ip) || 0) > Date.now()) throw tooMany();
+
     // Same checks as a real order, except the customer's details (not needed yet).
     const input = validateInput({ ...body, customer: {} });
     const db = getDb();
 
+    // Every preview counts against the visitor's connection (same shape as /api/track).
+    const ipKey = `quote-ip-${ip}`;
+    if (!(await hasRoom(db, ipKey, LIMITS.quoteIp))) {
+      if (blockedUntil.size > 1000) blockedUntil.clear();
+      blockedUntil.set(ip, Date.now() + BLOCK_MEMORY_MS);
+      throw tooMany();
+    }
+    await countUse(db, ipKey, LIMITS.quoteIp);
+
     // Stops people from guessing promo codes: each check with a code is counted per connection.
     let promoBlocked = false;
     if (input.promoCode) {
-      const key = `promo-ip-${hashKey(clientIp(req))}`;
+      const key = `promo-ip-${ip}`;
       if (await hasRoom(db, key, LIMITS.promoIp)) {
         await countUse(db, key, LIMITS.promoIp);
       } else {

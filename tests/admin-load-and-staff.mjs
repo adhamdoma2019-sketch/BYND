@@ -81,11 +81,12 @@ for (const piece of [
 const flow = rules.slice(rules.indexOf('function nextOrderStatus'), rules.indexOf('function staffMayUpdateOrder'));
 const pairs = [...flow.matchAll(/status == '(\w+)' \? '(\w+)'/g), ...flow.matchAll(/: status == '(\w+)' \? '(\w+)'/g)];
 const map = Object.fromEntries(pairs.map((m) => [m[1], m[2]]));
-assert.deepEqual(map, { pending: 'confirmed', confirmed: 'processing', processing: 'shipped', shipped: 'delivered' });
+// update 86: 'delivered' is for owner / manager only
+assert.deepEqual(map, { pending: 'confirmed', confirmed: 'processing', processing: 'shipped' });
 assert.ok(!/'(cancelled|returned)'/.test(flow.replace(/\/\/.*$/gm, '')), 'cancelled / returned are never a next step');
 // the rule's chain must be the same as the shop's own status flow
 const { STATUS_FLOW, nextStatus } = await import('../src/utils/orderRules.js');
-for (const s of STATUS_FLOW) assert.equal(map[s] || null, nextStatus(s), 'rule and screen agree on the step after ' + s);
+for (const s of STATUS_FLOW) assert.equal(map[s] || null, nextStatus(s) === 'delivered' ? null : nextStatus(s), 'rule and screen agree on the step after ' + s);
 assert.equal(nextStatus('cancelled'), null); assert.equal(nextStatus('returned'), null);
 ok('the staff rule allows one step forward, names exactly the keys the screens write, and matches the shop status flow');
 

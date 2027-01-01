@@ -23,6 +23,8 @@ export const ACCESS = {
 
 export const can = (role, area) => (ACCESS[area] || []).includes(role);
 export const canSeeCosts = (role) => role === 'owner' || role === 'manager';
+// Delivered counts as money received, so staff cannot set it (firestore.rules says the same).
+export const canMarkDelivered = (role) => role === 'owner' || role === 'manager';
 export const canCancelOrders = (role) => role === 'owner' || role === 'manager';
 // Choosing a courier for an order, seeing courier fees and what couriers owe.
 export const canManageCouriers = (role) => role === 'owner' || role === 'manager';

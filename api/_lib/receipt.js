@@ -8,6 +8,9 @@ const text = (v, max = 200) => (typeof v === 'string' ? v.trim().slice(0, max) :
 const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
 const bi = (v) => ({ en: text(v?.en), ar: text(v?.ar) || text(v?.en) });
 
+const zoneName = (v) =>
+  typeof v === 'string' ? { en: text(v, 80), ar: text(v, 80) } : { en: text(v?.en, 80), ar: text(v?.ar, 80) || text(v?.en, 80) };
+
 // what the customer chose on a line: [{ label{en,ar}, type, value ({en,ar} or text), color?, text? }]
 function cleanOptions(options) {
   return (Array.isArray(options) ? options : []).slice(0, 12).map((o) => ({
@@ -47,7 +50,8 @@ export function buildReceipt(order) {
     discount: num(order?.discount),
     promoCode: text(order?.promo?.code, 40),
     shippingFee: num(order?.shippingFee),
-    zoneName: text(order?.shipping?.zoneName, 80),
+    // stored as {en, ar}; the customer's language picks one when the receipt is drawn
+    zoneName: zoneName(order?.shipping?.zoneName),
     totalAmount: num(order?.totalAmount),
     paymentMethod: 'COD',
   };

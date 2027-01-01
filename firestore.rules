@@ -44,13 +44,13 @@ service cloud.firestore {
       return status == 'pending' ? 'confirmed'
         : status == 'confirmed' ? 'processing'
         : status == 'processing' ? 'shipped'
-        : status == 'shipped' ? 'delivered'
         : '';
     }
 
     // What a STAFF member may do to an order (they cannot cancel or return it, go
     // backwards, skip a step, or touch items, prices, totals, courier ...):
     //  1. fix the customer's name / phone / address / notes, and/or
+    //  (only owner / manager may mark an order Delivered: it counts as money received)
     //  2. move the status exactly ONE step forward, adding exactly ONE history line
     //     that names the new status. (No status change = history must stay as it was.)
     function staffMayUpdateOrder(tenantId) {
