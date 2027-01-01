@@ -68,7 +68,7 @@ export default function StorefrontHeader({ tenant, onCartClick }) {
           {logoUrl ? (
             <img src={optimizedImage(logoUrl, 400)} alt={shopName} className="h-8 w-auto max-w-full object-contain" />
           ) : (
-            <span className="font-display block truncate text-lg font-bold uppercase tracking-[0.12em] sm:text-xl sm:tracking-[0.2em]">
+            <span className="font-display block truncate text-base font-bold uppercase tracking-[0.04em] min-[400px]:text-lg min-[400px]:tracking-[0.12em] sm:text-xl sm:tracking-[0.2em]">
               {shopName}
             </span>
           )}

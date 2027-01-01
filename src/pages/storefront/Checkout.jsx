@@ -108,6 +108,10 @@ export default function Checkout() {
   const [quoteBusy, setQuoteBusy] = useState(false); // waiting for the server's answer
   const [quoteFailed, setQuoteFailed] = useState(false); // the server could not be asked
   const [error, setError] = useState('');
+  // Update 85: a message about missing boxes must not stay on screen after the customer changes them.
+  useEffect(() => {
+    setError('');
+  }, [form, custom, zoneId, governorate]);
   const [submitting, setSubmitting] = useState(false);
   const tokenKeeper = useRef(null); // one-time order code: the same while the order content is the same (no double orders)
   if (!tokenKeeper.current) tokenKeeper.current = makeTokenKeeper();

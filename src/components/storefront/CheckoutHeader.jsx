@@ -23,7 +23,7 @@ export default function CheckoutHeader({ slug }) {
         {logoUrl ? (
           <img src={optimizedImage(logoUrl, 400)} alt={shopName} className="h-8 w-auto" />
         ) : (
-          <span className="font-display block truncate text-xl font-bold uppercase tracking-[0.2em]">{shopName}</span>
+          <span className="font-display block truncate text-base font-bold uppercase tracking-[0.04em] min-[400px]:text-xl min-[400px]:tracking-[0.2em]">{shopName}</span>
         )}
       </Link>
       <div className="flex shrink-0 items-center gap-2 sm:gap-3">

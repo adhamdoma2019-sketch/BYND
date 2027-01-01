@@ -21,6 +21,7 @@ export function titleCase(text) {
   if (typeof text !== 'string' || text === '') return text;
   const trimmed = text.trim();
   if (/[.?!:]$/.test(trimmed)) return text; // a sentence (or a "Label:"): as written
+  if (/^please fill in\b/i.test(trimmed)) return text; // the checkout's missing-boxes message is a sentence
   const holders = [];
   const masked = text.replace(/\{\{[^}]*\}\}/g, (m) => {
     holders.push(m);
