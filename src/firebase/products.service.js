@@ -16,6 +16,8 @@ import { buildMovement } from '../utils/stock';
 import { derivedStock } from '../utils/optionStock';
 import { productFields } from '../utils/productForm';
 
+import { rememberProducts, forgetProduct } from '../utils/productCache';
+
 const PRODUCTS = 'products';
 
 export async function listProducts(tenantId) {
@@ -36,12 +38,35 @@ export async function listStorefrontProducts(tenantId) {
     where('isActive', '==', true)
   );
   const snap = await getDocs(q);
-  return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  const list = snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  rememberProducts(list);
+  return list;
 }
 
-export async function getProduct(productId) {
+async function readProduct(productId) {
   const snap = await getDoc(doc(db, PRODUCTS, productId));
-  return snap.exists() ? { id: snap.id, ...snap.data() } : null;
+  if (!snap.exists()) {
+    forgetProduct(productId);
+    return null;
+  }
+  const product = { id: snap.id, ...snap.data() };
+  rememberProducts([product]);
+  return product;
+}
+
+// A product link opened directly: ask for the product while the shop record is still loading,
+// instead of one after the other. The product page then picks this request up.
+const early = new Map();
+export function prefetchProduct(productId) {
+  const request = readProduct(productId);
+  request.catch(() => {}); // the page that picks it up handles the failure
+  early.set(productId, request);
+}
+
+export function getProduct(productId) {
+  const request = early.get(productId);
+  early.delete(productId);
+  return request || readProduct(productId);
 }
 
 // What the product costs us. Stored in a SEPARATE private collection

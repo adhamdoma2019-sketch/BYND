@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { useTranslation } from 'react-i18next';
 import { getProduct } from '../../firebase/products.service';
+import { cachedProduct } from '../../utils/productCache';
 import { useCart } from '../../context/CartContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { useStorefront } from '../../context/StorefrontContext';
@@ -87,7 +88,14 @@ export default function ProductPage() {
   useEffect(() => {
     let cancelled = false;
     async function load() {
-      setStatus('loading');
+      // Update 88: a product already downloaded on this visit is shown at once, then re-read.
+      const seen = preview ? null : cachedProduct(productId, tenant.id);
+      if (seen) {
+        setProduct(seen);
+        setStatus('found');
+      } else {
+        setStatus('loading');
+      }
       try {
         if (preview) {
           // The saved product keeps its stock numbers; the unsaved form is put on top of it below.
@@ -107,7 +115,8 @@ export default function ProductPage() {
         setProduct(valid ? productData : null);
         setStatus(valid ? 'found' : 'not-found');
       } catch {
-        if (!cancelled) setStatus('not-found');
+        // a failed re-read keeps the copy already on screen
+        if (!cancelled && !seen) setStatus('not-found');
       }
     }
     load();

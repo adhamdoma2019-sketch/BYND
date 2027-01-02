@@ -1,4 +1,5 @@
 import { ShopSkeleton } from '../../components/storefront/PageSkeletons';
+import { prefetchProduct } from '../../firebase/products.service';
 import { usePageMeta } from '../../utils/usePageMeta';
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { Outlet, Link } from 'react-router-dom';
@@ -95,6 +96,12 @@ export default function StorefrontLayout() {
   const [previewProduct, setPreviewProduct] = useState(null); // unsaved product { product, view } (Admin > Products)
   const [tenant, setTenant] = useState(null);
   const [status, setStatus] = useState('loading');
+
+  // Update 88: on a direct product link, start reading the product at the same time as the shop.
+  useState(() => {
+    const id = !preview && window.location.pathname.match(/\/product\/([^/]+)\/?$/)?.[1];
+    if (id) prefetchProduct(id);
+  });
 
   // The last look is remembered, so the page doesn't flash a different colour while loading.
   const [look, setLook] = useState(() => {
